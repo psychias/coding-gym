@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coding Gym</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6feb'/%3E%3Cpath d='M8 10l6 6-6 6M17 22h7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#/">Coding Gym</a>
+  <nav id="tabs" aria-label="Main">
+    <a href="#/" data-tab="problems">Problems</a>
+    <a href="#/plan" data-tab="plan">Study plan</a>
+    <a href="#/theory" data-tab="theory">Theory</a>
+    <a href="#/play" data-tab="play">Playground</a>
+  </nav>
+  <div id="actions">
+    <a id="prev" class="btn small" aria-label="Previous problem">‹</a>
+    <a id="next" class="btn small" aria-label="Next problem">›</a>
+    <button id="run" class="btn">Run</button>
+    <button id="submit" class="btn go">Submit</button>
+  </div>
+  <div id="right">
+    <span id="clock" role="timer"></span>
+    <button id="timer" class="btn"></button>
+    <button id="theme" class="btn"></button>
+  </div>
+</header>
+
+<main id="page" tabindex="-1"></main>
+
+<section id="work" hidden>
+  <div class="panel" id="left">
+    <div class="ptabs" id="ltabs" role="tablist" aria-label="Problem"></div>
+    <div class="scroll" id="info" tabindex="0"></div>
+  </div>
+  <div class="split v" id="splitv" role="separator" aria-orientation="vertical" aria-label="Change the width" tabindex="0"></div>
+  <div id="col">
+    <div class="panel" id="codepanel">
+      <div class="ptabs"><b>Code</b><span class="soft" id="status"></span>
+        <button class="btn small" id="save">Save as file</button><button class="btn small" id="reset">Reset</button></div>
+      <div id="ed"><div id="nums" aria-hidden="true"></div><div class="wrap"><pre id="hl" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor. Press Escape, then Tab, to leave it."></textarea></div></div>
+    </div>
+    <div class="split h" id="splith" role="separator" aria-orientation="horizontal" aria-label="Change the height" tabindex="0"></div>
+    <div class="panel" id="results">
+      <div class="ptabs" id="rtabs" role="tablist" aria-label="Tests"></div>
+      <div class="scroll" id="out" aria-live="polite" tabindex="0"></div>
+    </div>
+  </div>
+</section>
+
+<script src="problems.js"></script>
+<script src="theory.js"></script>
+<script src="runner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
