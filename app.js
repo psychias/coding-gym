@@ -178,6 +178,7 @@ function info(fresh) {
       h += p.levels.slice(0, shown).map((t, i) => `<div class="level ${fresh && i === shown - 1 ? 'new' : ''}" id="level${i + 1}"><h3>Level ${i + 1}${fresh && i === shown - 1 ? ': the interviewer adds something' : ''}</h3>${spec(t)}</div>`).join('');
       if (shown < total(p)) h += `<div class="level"><p class="soft">Level ${shown + 1} opens when you submit a correct solution for level ${shown}.</p></div>`;
     }
+    if (p.pattern) h += `<div class="from-box"><h4>Design pattern to use</h4><p><b>${esc(p.pattern.name)}.</b> ${rich(p.pattern.why)}</p><p>Read about it: ${p.pattern.links.map(link).join(', ')}</p></div>`;
     h += `<div class="from-box"><h4>Where this comes from</h4><p>${{ real: 'Candidates reported a question like this. Most reports have only a few sentences, so the exact rules, examples and tests here are new.', list: 'This is in public lists of questions or in interview guides. Nobody confirms when it was asked, and the task here is new.', practice: 'A practice task. I found no report of this question, but you need the skill for the others.' }[p.kind]}</p>${p.asked.length ? `<p>${p.asked.map(link).join('<br>')}</p>` : ''}</div>`;
   }
   if (tab === 'theory') h = p.theory.map(t => lesson(L[t], 'h1')).join('<hr style="border:0;border-top:1px solid var(--line);margin:26px 0">');

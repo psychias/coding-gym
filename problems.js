@@ -409,6 +409,16 @@ window.PROBLEMS = {
    "How would you test the adapter against the real provider?",
    "Where does the list of providers come from in a real app?"
   ],
+  "pattern": {
+   "name": "Adapter",
+   "why": "Each adapter keeps the client of one provider inside and translates the call, the result and the errors. The shop then knows only charge().",
+   "links": [
+    [
+     "Adapter (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/adapter"
+    ]
+   ]
+  },
   "trap": "Letting the errors of a provider reach the shop. Then the shop depends on every provider again.",
   "levels": [
    "Your shop wants to call every payment provider in the same way:\n\n  payment.charge(Decimal(\"12.50\"))      # returns the id\n\nBut QuickPay works differently. Read the class QuickPay in the editor:\n\n  client = QuickPay()\n  client.create_charge(1250, \"chf\")\n  # {\"id\": \"qp_1\", \"status\": \"succeeded\"}\n\nWrite a class QuickPayAdapter(client) with the method charge(amount).\n  a) QuickPay wants cents as a whole number (int), and the currency \"chf\".\n  b) charge returns only the id, here \"qp_1\".\n  c) If the status is not \"succeeded\", raise PaymentDeclined.",
@@ -711,6 +721,20 @@ window.PROBLEMS = {
    "The ending is wrong: a PDF is called notes.txt. What do you do?",
    "How could other teams add loaders without changing your package?"
   ],
+  "pattern": {
+   "name": "Factory, as a registry",
+   "why": "A dictionary from the file ending to the loader class decides which object to create. A new kind of file is one more entry, not one more `if`.",
+   "links": [
+    [
+     "Factory Method (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/factory-method"
+    ],
+    [
+     "Registry (Martin Fowler)",
+     "https://martinfowler.com/eaaCatalog/registry.html"
+    ]
+   ]
+  },
   "trap": "A dictionary directly in the class body. Then all registries share it, and tests influence each other.",
   "levels": [
    "A RAG app gets many kinds of files. Write a LoaderRegistry that creates the right\nloader for a file name. New kinds of files must not need a new `if`.\n\n  registry = LoaderRegistry()\n  registry.register(\".txt\", TextLoader)\n  registry.create(\"notes.txt\")      # returns a new TextLoader\n\n  a) Capital letters don't matter: \"NOTES.TXT\" works too.\n  b) Raise ValueError if there is no loader for a file.\n  c) Every call of create() returns a new object.",
@@ -2064,6 +2088,16 @@ window.PROBLEMS = {
    "FastAPI has middleware. What is the same here?",
    "How would you check the answer of the LLM too?"
   ],
+  "pattern": {
+   "name": "Chain of Responsibility",
+   "why": "Each step gets the message and decides: answer itself, or pass the message on to the next step. Web frameworks call this middleware.",
+   "links": [
+    [
+     "Chain of Responsibility (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/chain-of-responsibility"
+    ]
+   ]
+  },
   "trap": "Saving the current position in self. Two messages at the same time, or a second call of next_step, then get mixed up.",
   "levels": [
    "Before a message reaches the LLM, several checks run, one after the other. A step is a\nfunction step(message, next_step). It can answer itself, or pass the message on:\n\n  def shout(message, next_step):\n      answer = next_step(message)       # the next step, or the LLM at the end\n      return answer.upper()\n\nWrite:\n  Pipeline(steps, handler)   has the method run(message). It sends the message through\n     all steps, in order, and at the end to handler(message). It returns the answer.\n  block_empty   is a step. If the text is empty or has only spaces, it answers \"Please\n     write something.\"\n  max_length(n)   returns a step. If the text has more than n letters, it answers\n     \"Your message is too long.\"\n\nA message is a dictionary: {\"user\": \"ann\", \"text\": \"Hi\"}.",
@@ -2424,6 +2458,16 @@ window.PROBLEMS = {
    "The same prompt should sometimes give a new answer. How do you handle this in the cache?",
    "What changes if complete() is async?"
   ],
+  "pattern": {
+   "name": "Decorator",
+   "why": "Each wrapper has the same method as the real client and keeps another client inside. So you can stack them: retries around a cache around the client.",
+   "links": [
+    [
+     "Decorator (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/decorator"
+    ]
+   ]
+  },
   "trap": "One big class with the options log=True, cache=True and retry=True. Each new wish makes it longer and harder to test.",
   "levels": [
    "Your app uses an object with one method: llm.complete(prompt). You want a log and a\ncache, but you must not change the LLM class or the app. Write two wrappers. Each\none has the same method complete(prompt) and passes the call on.\n  LoggingLLM(llm, log)   adds \"ask: hi\" to the list `log`, and then \"got: ...\" with\n     the answer.\n  CachingLLM(llm)   returns the saved answer if the same prompt comes again.\n\nWrappers can be put into each other, in any order:\n\n  LoggingLLM(CachingLLM(FakeLLM()), log)",
@@ -3154,6 +3198,20 @@ window.PROBLEMS = {
    "After the wait, a hundred requests arrive at once. How do you let only one through?",
    "How do a breaker and retries work together? Which one is outside?"
   ],
+  "pattern": {
+   "name": "State",
+   "why": "The breaker has three states: closed, open and half-open. Each call first looks at the state, and the result of the call can change it. With three states, one variable is enough, without a class for each state.",
+   "links": [
+    [
+     "State (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/state"
+    ],
+    [
+     "Circuit Breaker (Martin Fowler)",
+     "https://martinfowler.com/bliki/CircuitBreaker.html"
+    ]
+   ]
+  },
   "trap": "Counting all failures since the start. After a week, three single failures open the circuit.",
   "levels": [
    "An LLM provider is down. Your app still sends every request to it, and all users wait\nfor errors. A circuit breaker stops this: after some failures, it doesn't call the\nprovider any more.\n\n  breaker = CircuitBreaker(llm.complete, max_failures=3)\n  breaker.call(\"hi\")        # calls llm.complete(\"hi\")\n\n  a) call(...) passes all arguments on and returns the result. An error of the function\n     goes to the caller.\n  b) After max_failures failures in a row, the circuit is open: call() raises\n     CircuitOpen at once, without calling the function.\n  c) A success sets the count back to 0.",
@@ -6497,6 +6555,16 @@ window.PROBLEMS = {
    "The marketing team wants to create rules in a web form. What would you store in the database?",
    "How do you show the customer which rule gave which discount?"
   ],
+  "pattern": {
+   "name": "Strategy",
+   "why": "Each discount rule is a function that gets the cart and returns a discount. The cart keeps a list of rules and doesn't know how any of them works. In Python, a strategy can be a simple function and needs no class.",
+   "links": [
+    [
+     "Strategy (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/strategy"
+    ]
+   ]
+  },
   "trap": "An if for each kind of discount inside total(). The Cart then changes with every new campaign.",
   "levels": [
    "A shop changes its discounts every week. The Cart must not change each time. So a\nrule is a function: rule(cart) returns the discount in cents.\n\n  cart = Cart([percent_off(10), three_for_two(\"tea\")])\n  cart.add(\"tea\", 400, quantity=3)\n  cart.total()       # 1200 - 120 - 400 = 680\n\n  add(name, price, quantity=1)   puts items into the cart. Prices are in cents.\n  subtotal()   returns the sum without discounts.\n  total()   returns the subtotal minus the discounts of all rules, but never less than 0.\n  percent_off(10)   returns a rule: 10 percent of the subtotal, rounded down.\n  three_for_two(\"tea\")   returns a rule: every third tea is free.\nAdding the same item again increases its quantity.",
@@ -6623,6 +6691,16 @@ window.PROBLEMS = {
    "The program crashes between two handlers. How do you make sure that the mail is still sent?",
    "When would you use a message queue such as Kafka or RabbitMQ?"
   ],
+  "pattern": {
+   "name": "Observer (publish and subscribe)",
+   "why": "Handlers subscribe to the name of an event. The publisher only says what happened and doesn't know who listens.",
+   "links": [
+    [
+     "Observer (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/observer"
+    ]
+   ]
+  },
   "trap": "Changing the list while the loop runs over it. The next handler is then skipped, and nobody sees an error.",
   "levels": [
    "When a document is uploaded, many things must happen: index it, send a mail, count\nit. The upload code should not know them all. Write a class EventBus.\n  subscribe(event, handler)   remembers the function `handler` for this event. It\n     returns a function that ends the subscription.\n  publish(event, data)   calls handler(data) for each handler of the event, in the order\n     of the subscriptions. It returns how many handlers it called.\n\n  bus = EventBus()\n  stop = bus.subscribe(\"uploaded\", print)\n  bus.publish(\"uploaded\", \"a.pdf\")      # prints a.pdf and returns 1\n  stop()\n  bus.publish(\"uploaded\", \"b.pdf\")      # returns 0",
@@ -6721,6 +6799,20 @@ window.PROBLEMS = {
    "Where are the real objects created in a FastAPI app?",
    "A mock library or your own fakes: what are the pros and cons?"
   ],
+  "pattern": {
+   "name": "Dependency injection and Repository",
+   "why": "The service gets the repository, the payment, the mailer and the clock from outside, so a test can pass in fakes. The repository hides where the orders are stored.",
+   "links": [
+    [
+     "Dependency injection (Martin Fowler)",
+     "https://martinfowler.com/articles/injection.html"
+    ],
+    [
+     "Repository pattern (Architecture Patterns with Python)",
+     "https://www.cosmicpython.com/book/chapter_02_repository.html"
+    ]
+   ]
+  },
   "trap": "Calling datetime.now() inside the class. Then you can only test \"24 hours later\" by waiting.",
   "levels": [
    "You get this code. Nobody can test it, because it needs a database, a payment\nprovider, a mail server and the real time:\n\n  class OrderService:\n      def place(self, customer, amount):\n          order = {\"at\": datetime.now(), ...}\n          StripeClient(API_KEY).charge(customer, amount)\n          PostgresRepo(DB_URL).save(order)\n          SmtpMailer(HOST).send(customer, \"Thank you\")\n\nWrite it again: OrderService(repo, payment, mailer, clock). It gets everything from\noutside. place(customer, amount) does this, in this order:\n  1. payment.charge(customer, amount)\n  2. repo.save(order), where the order is the dictionary below\n  3. mailer.send(customer, \"Order 1 is paid\")\nIt returns the order. `at` is clock().\n\n  {\"id\": 1, \"customer\": \"ann\", \"amount\": 500, \"status\": \"paid\", \"at\": 0}\n\nAlso write MemoryRepo, a small replacement for the database:\n  next_id()   returns 1, then 2, and so on.\n  save(order)   saves an order, or replaces the one with the same id.\n  get(id)   returns the order. Raise KeyError if there is none.",
@@ -6836,6 +6928,16 @@ window.PROBLEMS = {
    "With many states, how would a class for each state look? When is it worth it?",
    "The power goes off after the payment, before the tea falls. What should the machine do?"
   ],
+  "pattern": {
+   "name": "State",
+   "why": "The machine is a state machine: waiting, has money, in service. Each method first checks whether it is allowed in the current state. With three states, a few checks are enough. One class for each state pays off when there are more.",
+   "links": [
+    [
+     "State (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/state"
+    ]
+   ]
+  },
   "trap": "Always taking the largest coin first for the change. With few coins inside, 60 = 50 + ... fails, although 20 + 20 + 20 works.",
   "levels": [
    "Write the software of a vending machine. All amounts are in rappen (100 = CHF 1).\n\n  machine = VendingMachine({\"tea\": 250, \"water\": 150}, stock={\"tea\": 1, \"water\": 5})\n  machine.insert(200)\n  machine.insert(100)       # returns 300, the money that is inside now\n  machine.choose(\"tea\")     # returns (\"tea\", 50): the product and the change\n\n  insert(coin)   takes a coin: 10, 20, 50, 100, 200 or 500.\n  choose(name)   sells the product. After that, the money inside is 0.\n  cancel()   returns all the money of the customer.\n\nIf something is not possible, raise MachineError with one of these texts. The money of\nthe customer must stay in the machine:\n  a) \"unknown coin\"\n  b) \"unknown product\"\n  c) \"sold out\"\n  d) \"insert 50 more\", with the missing amount",
@@ -7010,6 +7112,20 @@ window.PROBLEMS = {
    "Add several floors. Which parts of your code change?",
    "Add spots for electric cars with a charger. How?"
   ],
+  "pattern": {
+   "name": "Strategy, and Decorator for the daily maximum",
+   "why": "The price is a function that the parking lot gets from outside, so new prices need no change in the class. The daily maximum is a wrapper around another price function.",
+   "links": [
+    [
+     "Strategy (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/strategy"
+    ],
+    [
+     "Decorator (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/decorator"
+    ]
+   ]
+  },
   "trap": "Starting with ten classes such as Car, Van and Motorcycle that have no different behaviour. A size is enough here.",
   "levels": [
    "The classic of all class design questions. A parking lot has spots in three sizes:\n\n  lot = ParkingLot({\"small\": 2, \"medium\": 1, \"large\": 1})\n  lot.park(\"ZH 1\", \"medium\")      # returns the spot: \"medium-1\"\n\n  park(plate, size)   parks a vehicle. It takes a spot of its own size, and the one\n     with the lowest number. If there is none, it takes the next larger size.\n  leave(plate)   makes the spot free again.\n  free()   returns the number of free spots: {\"small\": 2, \"medium\": 0, \"large\": 1}.\n\n  a) If no spot fits, raise LotFull.\n  b) If the vehicle is already inside, raise ValueError.\n  c) If the vehicle is not inside, leave() raises KeyError.",
@@ -7205,6 +7321,16 @@ window.PROBLEMS = {
    "Somebody wants to change a payment from last week. What would you store?",
    "The group has several currencies. What changes?"
   ],
+  "pattern": {
+   "name": "Strategy",
+   "why": "How an amount is split (equally, by exact parts, by shares) is a function that you pass to pay(). The group only adds and subtracts the parts.",
+   "links": [
+    [
+     "Strategy (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/strategy"
+    ]
+   ]
+  },
   "trap": "Working with francs as floats. 0.1 + 0.2 is not 0.3, and after a hundred payments the sum is wrong.",
   "levels": [
    "Friends share a flat or a trip, and somebody always pays for everybody. Write a class\nGroup that knows who owes how much. All amounts are in rappen.\n\n  group = Group([\"ann\", \"bo\", \"cem\"])\n  group.pay(\"ann\", 3000)\n  group.balances()      # {\"ann\": 2000, \"bo\": -1000, \"cem\": -1000}\n\n  pay(payer, amount, people=None)   splits the amount equally between these people, or\n     between all, if nobody is named. The payer is not always one of them.\n  balances()   returns for each name what this person gets back (more than 0) or owes\n     (less than 0).\n\n  a) Nothing gets lost: 100 for 3 people is 34, 33 and 33. The first ones in the order\n     of the group pay one rappen more.\n  b) An unknown name raises KeyError, and nothing changes.",
@@ -7378,6 +7504,24 @@ window.PROBLEMS = {
    "Somebody on floor 0 could wait for ever. When, and how do you prevent it?",
    "In the morning, everybody goes up from floor 0. Which rule would help?"
   ],
+  "pattern": {
+   "name": "State, and Strategy for the choice of the elevator",
+   "why": "One elevator is a small state machine: floor, direction and the open requests. Plain variables are enough, without a class for each state. Which elevator gets a request is a rule that you can exchange, so that part is a strategy. More important than both is the algorithm: go on in one direction as long as somebody waits there.",
+   "links": [
+    [
+     "State (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/state"
+    ],
+    [
+     "Strategy (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/strategy"
+    ],
+    [
+     "The elevator algorithm (Wikipedia)",
+     "https://en.wikipedia.org/wiki/Elevator_algorithm"
+    ]
+   ]
+  },
   "trap": "A queue of requests in the order they came. The elevator then passes floors where people wait.",
   "levels": [
    "Write the control of an elevator. It is a simulation: every call of step() is one\nmoment.\n  request(floor)   asks the elevator to stop on this floor.\n  step()   does exactly one thing and returns it: \"up\" or \"down\" (it moves one floor),\n     \"open\" (it is on a requested floor; the request is then done), or \"idle\"\n     (nothing to do).\n\n  lift = Elevator(floor=0)\n  lift.request(2)\n  [lift.step() for i in range(4)]     # [\"up\", \"up\", \"open\", \"idle\"]\n  lift.floor                          # 2\n\nOn this level, there is only one request at a time.",
@@ -7541,6 +7685,20 @@ window.PROBLEMS = {
    "How would you save the undo history, so that it survives a restart?",
    "Inserting into a long string is slow. Which data structure helps?"
   ],
+  "pattern": {
+   "name": "Memento, or Command",
+   "why": "Memento: save the text and the cursor before each change, and undo puts them back. This is the shortest way, and the solution here uses it. Command: each change is an object that can undo itself. Use that when the text is too large to copy at every step, and say this trade-off aloud.",
+   "links": [
+    [
+     "Memento (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/memento"
+    ],
+    [
+     "Command (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/command"
+    ]
+   ]
+  },
   "trap": "Writing separate undo code for type and delete. Each new command then needs its own undo, and level 3 becomes slow and full of bugs.",
   "levels": [
    "Write a small text editor, a class Editor. It has a text and a cursor.\n  type(text)     puts the text in at the cursor. The cursor is then after it.\n  delete(n=1)    removes up to n letters to the left of the cursor and returns\n                 the removed text.\n  move(n)        moves the cursor by n letters: right, or left if n is negative.\n                 It stops at the start and at the end of the text.\n  view()         returns the text with \"|\" at the cursor.\n\n  editor = Editor()\n  editor.type(\"hello\")\n  editor.move(-2)\n  editor.view()        returns \"hel|lo\"",
@@ -7682,6 +7840,16 @@ window.PROBLEMS = {
    "How would you save the data to disk?",
    "Two threads write at the same time. What can go wrong?"
   ],
+  "pattern": {
+   "name": "Memento, only for the backups",
+   "why": "Most of this problem is about data structures, and it needs no design pattern. The last level, a backup that you can restore, is a memento: a saved copy of the state.",
+   "links": [
+    [
+     "Memento (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/memento"
+    ]
+   ]
+  },
   "trap": "Writing the methods with a timestamp a second time. Let the simple methods call them.",
   "url": "https://pujunru.github.io/practical-coding/#/p/in-memory-database",
   "about": "Records with fields. Then: sorted lists, fields that expire, and backups that you can restore. 4 levels.",
@@ -7709,6 +7877,16 @@ window.PROBLEMS = {
    "How would you delete versions that are older than a year?",
    "How would you make this safe for many threads?"
   ],
+  "pattern": {
+   "name": "No design pattern",
+   "why": "This is a problem about a data structure. Keep the versions of each key sorted by time and find the right one with binary search.",
+   "links": [
+    [
+     "bisect (Python documentation)",
+     "https://docs.python.org/3/library/bisect.html"
+    ]
+   ]
+  },
   "trap": "Searching through all versions one by one. Keep them sorted and use bisect.",
   "url": "https://pujunru.github.io/practical-coding/#/p/time-based-kv-store",
   "about": "Every old value stays, and you can ask what a key held at any time. Then: late writes, deletes, and a history. 4 levels.",
@@ -7737,6 +7915,16 @@ window.PROBLEMS = {
    "The program crashes in the middle of a transaction. How do real databases survive this?",
    "How is this the same as undo in a text editor?"
   ],
+  "pattern": {
+   "name": "Command, as an undo list",
+   "why": "Before each change, write down the key and its old value. A rollback goes through this list from the end. That is the idea of Command: a change that knows how to undo itself.",
+   "links": [
+    [
+     "Command (Refactoring Guru)",
+     "https://refactoring.guru/design-patterns/command"
+    ]
+   ]
+  },
   "trap": "Copying the whole database at every begin(). It works, but with a million keys it is slow. Say this trade-off aloud.",
   "levels": [
    "Write a small database in memory.\n  set(key, value)   saves a value.\n  get(key)   returns the value, or None.\n  delete(key)   deletes the key. It returns True, or False if there was no such key.\n  count(value)   returns how many keys have this value. It must be fast: no loop over all\n     keys.",
