@@ -103,8 +103,16 @@ window.PROBLEMS = {
     "https://www.glassdoor.com/Interview/Unit8-Interview-Questions-E2908131.htm"
    ],
    [
-    "xAI (from a list)",
-    "https://github.com/ombharatiya/FAANG-Coding-Interview-Questions/blob/main/AI-Companies-Interview-Questions.md"
+    "Software engineer, sessions with a pause of 30 minutes (Nov 2026)",
+    "https://prachub.com/interview-questions/group-user-actions-into-sessions-split-by-30-minute-inactivity-gaps"
+   ],
+   [
+    "Google onsite: count the sessions of each user",
+    "https://prachub.com/interview-questions/count-user-sessions-from-logs"
+   ],
+   [
+    "Discord: sessions from a stream of events",
+    "https://prachub.com/interview-questions/implement-user-sessionization-from-event-stream"
    ]
   ],
   "follow": [
@@ -115,12 +123,18 @@ window.PROBLEMS = {
   ],
   "trap": "Putting the cleaning, the grouping and the output into one loop. Level 3 needs the events of each session, so you would have to rewrite it.",
   "levels": [
-   "A web shop logs what its users do. Each event is a dictionary, and \"time\" is\nin seconds:\n  {\"user\": \"ann\", \"time\": 100, \"page\": \"/home\"}\n\nGroup the events of each user into sessions. A new session starts when more\nthan `gap` seconds have passed since the user's previous event. The events\nare sorted by time.\n\nReturn a list of sessions, sorted by start time and then by user:\n  {\"user\": \"ann\", \"start\": 100, \"end\": 160, \"events\": 2}\n\nExample with gap=1800:\n  ann at 100, ann at 160, bo at 170, ann at 5000\n  gives 3 sessions: ann 100-160 (2 events), bo 170-170 (1), ann 5000-5000 (1)\n\nUse plain Python.",
-   "The real log is messy:\n  a) Events can come in any order.\n  b) The same event (same user, time and page) can be there twice. Count it once.\n  c) \"time\" can be a number in a string, such as \"130\". Use it as a number.\n  d) Skip events without a user, or without a usable time.\nDon't change the list or the dictionaries that you receive.",
-   "The shop wants to know how people move through the site. Write\n  common_paths(events, n, gap=1800)\nThe path of a session is its pages in order, joined with \" > \". Leave out\ndirect repeats: /home, /home, /cart is \"/home > /cart\".\nReturn the n most common paths as [path, number of sessions], the most common\nfirst. With the same number, sort by path. sessions() must still work."
+   "A web shop logs what its users do. Each event is a dictionary, and \"time\" is in seconds:\n\n  events = [{\"user\": \"ann\", \"time\": 100, \"page\": \"/home\"},\n            {\"user\": \"ann\", \"time\": 160, \"page\": \"/cart\"},\n            {\"user\": \"bo\", \"time\": 170, \"page\": \"/home\"},\n            {\"user\": \"ann\", \"time\": 5000, \"page\": \"/home\"}]\n\nA session is one visit: the events of one user without a long pause between them. Write\nsessions(events, gap=1800). It returns one dictionary for each session. Here, \"events\" is\nthe number of events:\n\n  [{\"user\": \"ann\", \"start\": 100, \"end\": 160, \"events\": 2},\n   {\"user\": \"bo\", \"start\": 170, \"end\": 170, \"events\": 1},\n   {\"user\": \"ann\", \"start\": 5000, \"end\": 5000, \"events\": 1}]\n\n  a) A new session starts if more than `gap` seconds have passed since the last event of\n     the same user. A pause of exactly `gap` seconds is still the same session.\n  b) The events of all users are mixed. Other users never end a session.\n  c) Sort the sessions by start. With the same start, sort by user.\n  d) On this level, the events are sorted by time.\n\nUse plain Python.",
+   "The real log is messy:\n  a) Events can come in any order.\n  b) The same event (same user, time and page) can be there twice. Count it once.\n  c) \"time\" can be a number in a string, such as \"130\". Use it as a number, also for the\n     order: 99 comes before \"130\".\n  d) Skip an event if the user is missing or empty, or if the time is missing, None or\n     no number, such as \"soon\". The time 0 is fine.\n  e) Don't change the list or the dictionaries that you receive.",
+   "The shop wants to know how people move through the site. Write\ncommon_paths(events, n, gap=1800). The path of a session is its pages in order:\n\n  ann opens /home, /home and /cart      # \"/home > /cart\"\n  bo opens /home and /cart              # \"/home > /cart\"\n  cem opens /about                      # \"/about\"\n\n  common_paths(events, 2)               # [[\"/home > /cart\", 2], [\"/about\", 1]]\n\n  a) Join the pages with \" > \".\n  b) Leave out direct repeats: /home, /home is only one \"/home\". The same page later\n     stays: \"/home > /cart > /home\".\n  c) Return the n most common paths as [path, number of sessions], the most common first.\n     With the same number, sort by path.\n  d) Every session counts, also two sessions of the same user.\nsessions() must still work."
   ],
   "tests": [
    [
+    [
+     "b) other users in between",
+     "events = [{\"user\": u, \"time\": t, \"page\": \"/\"} for u, t in [(\"ann\", 0), (\"bo\", 5), (\"ann\", 10), (\"bo\", 30), (\"ann\", 20)]]\nevents.sort(key=lambda e: e[\"time\"])",
+     "sessions(events, gap=10)",
+     "[{'user': 'ann', 'start': 0, 'end': 20, 'events': 3}, {'user': 'bo', 'start': 5, 'end': 5, 'events': 1}, {'user': 'bo', 'start': 30, 'end': 30, 'events': 1}]"
+    ],
     [
      "the example",
      "events = [\n    {\"user\": \"ann\", \"time\": 100, \"page\": \"/home\"},\n    {\"user\": \"ann\", \"time\": 160, \"page\": \"/cart\"},\n    {\"user\": \"bo\", \"time\": 170, \"page\": \"/home\"},\n    {\"user\": \"ann\", \"time\": 5000, \"page\": \"/home\"},\n]",
@@ -234,12 +248,16 @@ window.PROBLEMS = {
   "source": "Sierra, May 2026",
   "asked": [
    [
+    "A real interview: a custom hierarchical Markdown chunker",
+    ""
+   ],
+   [
     "Sierra phone screen (2 reports, May 2026)",
     "https://www.fastprep.io/problems/sierra-markdown-header-chunks"
    ],
    [
-    "A real interview",
-    ""
+    "Similar: how LangChain does it",
+    "https://docs.langchain.com/oss/python/integrations/splitters/markdown_header_metadata_splitter"
    ]
   ],
   "follow": [
@@ -250,12 +268,24 @@ window.PROBLEMS = {
   ],
   "trap": "Forgetting the last section: no header comes after it, so it must be saved after the loop.",
   "levels": [
-   "You get a Markdown document as one string. Split it into chunks, one per\nsection, in the order of the document.\n\nEach chunk contains all the headers above the section (h1, then h2, then\nh3 ...), the section's own header, and the section's text. Put each header\non its own line, then the text. Remove empty lines at the start and at the\nend of the text.\n\nDocument:                    Result (a list of 3 strings):\n  # Guide                      \"# Guide\\nWelcome.\"\n  Welcome.                     \"# Guide\\n## Install\\nRun pip.\"\n  ## Install                   \"# Guide\\n## Usage\\nImport it.\"\n  Run pip.\n  ## Usage\n  Import it.",
-   "Real documents are messy. Your function must also handle this:\n  a) Text before the first header is a chunk of its own, without headers.\n  b) Levels can be skipped: an h3 may come directly after an h1.\n  c) A header with no text of its own gives no chunk. It still appears in\n     the chunks of the sections below it.\n  d) \"#hashtag\" (no space after #) is normal text, not a header.\n  e) Inside a code block (between two lines that start with three\n     backticks), a line that starts with \"# \" is a comment, not a header.",
-   "Embedding models have a size limit, so now use max_size. If a chunk has more\nthan max_size characters (headers included), split its text between paragraphs\n(at the empty lines). Every piece starts with the full headers again. Put as\nmany paragraphs as fit into each piece, with one empty line between them.\nNever cut inside a paragraph: one that is too long on its own stays whole and\ngets its own chunk."
+   "A RAG system searches in the help pages of a company. The pages are Markdown. A piece of\ntext without its headers is useless: \"Start it.\" could belong to anything. So each chunk\ngets all headers above it.\n\nWrite chunk_markdown(text). It cuts the document at its headers and returns a list of\nstrings, one chunk per section, in the order of the document. This is a typical document:\n\n~~~text\n# Guide\nWelcome to the app.\n\n## Install\nYou need:\n- Python 3.12\n- 2 GB of space\n\n### Windows\n1. Download the file.\n2. Start it.\n\n## Prices\nThe app is free.\n~~~\n\nIt has four sections, so there are four chunks:\n\n~~~\n[\"# Guide\\nWelcome to the app.\",\n \"# Guide\\n## Install\\nYou need:\\n- Python 3.12\\n- 2 GB of space\",\n \"# Guide\\n## Install\\n### Windows\\n1. Download the file.\\n2. Start it.\",\n \"# Guide\\n## Prices\\nThe app is free.\"]\n~~~\n\n  a) A header is 1 to 6 \"#\", a space and a text, at the start of a line. A section goes\n     from its header to the next header, of any level.\n  b) A chunk starts with the headers above the section (h1, then h2, then h3 ...) and its\n     own header. Each one is on its own line. Then comes the text.\n  c) A new header closes all headers of the same level and of deeper levels. Here,\n     \"## Prices\" closes \"## Install\" and \"### Windows\".\n  d) Everything else is text: bullet lists, numbered lists, tables. Don't change it. Only\n     remove empty lines at the start and at the end of the text.",
+   "Real documents are messy. Your function must also handle this:\n  a) Text before the first header is a chunk of its own, without headers.\n  b) Levels can be skipped: an h3 may come directly after an h1.\n  c) A header with no text of its own gives no chunk. It still appears in the chunks of\n     the sections below it.\n  d) \"#hashtag\" has no space after \"#\", and \"- # 5\" starts with a bullet. Both are normal\n     text. So is a line with seven \"#\".\n  e) A code block goes from a line that starts with three backticks to the next line that\n     starts with three backticks. Inside of it, \"# install\" is a comment, not a header.",
+   "The embedding model accepts only short texts. Now use max_size: the largest number of\ncharacters in a chunk. Headers and new lines count too. If a chunk is too long, split its\ntext into several pieces:\n  a) Cut only at empty lines. What is between them is a paragraph. A list without empty\n     lines inside is one paragraph.\n  b) Put as many paragraphs as possible into each piece, with one empty line between them.\n     Exactly max_size is fine.\n  c) Every piece starts with the full headers again.\n  d) Never cut inside of a paragraph. One that is too long on its own stays whole, as a\n     chunk of its own.\n\nThis section has 38 characters:\n\n~~~text\n# G\n## R\none one\n\ntwo two\n\nthree three\n~~~\n\nWith `max_size=25`, it becomes two chunks:\n\n~~~\n[\"# G\\n## R\\none one\\n\\ntwo two\",\n \"# G\\n## R\\nthree three\"]\n~~~"
   ],
   "tests": [
    [
+    [
+     "a guide with lists",
+     "doc = \"\"\"# Guide\nWelcome to the app.\n\n## Install\nYou need:\n- Python 3.12\n- 2 GB of space\n\n### Windows\n1. Download the file.\n2. Start it.\n\n## Prices\nThe app is free.\n\"\"\"",
+     "chunk_markdown(doc)",
+     "['# Guide\\nWelcome to the app.', '# Guide\\n## Install\\nYou need:\\n- Python 3.12\\n- 2 GB of space', '# Guide\\n## Install\\n### Windows\\n1. Download the file.\\n2. Start it.', '# Guide\\n## Prices\\nThe app is free.']"
+    ],
+    [
+     "a list with empty lines and a table",
+     "doc = \"\"\"# A\n- one\n\n- two\n  - three\n\n| x | y |\n|---|---|\n| 1 | 2 |\n## B\nend\"\"\"",
+     "chunk_markdown(doc)",
+     "['# A\\n- one\\n\\n- two\\n  - three\\n\\n| x | y |\\n|---|---|\\n| 1 | 2 |', '# A\\n## B\\nend']"
+    ],
     [
      "the example",
      "doc = \"\"\"# Guide\nWelcome.\n## Install\nRun pip.\n## Usage\nImport it.\"\"\"",
@@ -276,6 +306,12 @@ window.PROBLEMS = {
     ]
    ],
    [
+    [
+     "d) a bullet and seven \"#\"",
+     "doc = \"\"\"# A\n- # 5 is a number\n####### seven\n## B\ntext\"\"\"",
+     "chunk_markdown(doc)",
+     "['# A\\n- # 5 is a number\\n####### seven', '# A\\n## B\\ntext']"
+    ],
     [
      "a) text before the first header",
      "doc = \"\"\"Hello.\n\n# A\ntext\"\"\"",
@@ -314,6 +350,12 @@ window.PROBLEMS = {
     ]
    ],
    [
+    [
+     "a) a list is one paragraph",
+     "doc = \"\"\"# G\nBring:\n\n- a cup\n- a spoon\n\nBye\"\"\"",
+     "chunk_markdown(doc, max_size=22)",
+     "['# G\\nBring:', '# G\\n- a cup\\n- a spoon', '# G\\nBye']"
+    ],
     [
      "everything fits",
      "doc = \"\"\"# G\n## R\none one\n\ntwo two\n\nthree three\"\"\"",
@@ -369,9 +411,9 @@ window.PROBLEMS = {
   ],
   "trap": "Letting the errors of a provider reach the shop. Then the shop depends on every provider again.",
   "levels": [
-   "Your shop wants to call every payment provider in the same way:\n\n  payment.charge(Decimal(\"12.50\"))      # CHF, returns the id of the payment\n\nBut QuickPay has its own method, and it wants cents. Write a class\nQuickPayAdapter(client) with the method charge(amount). The currency is \"chf\".\n\nIf the status is not \"succeeded\", raise PaymentDeclined.",
-   "A second provider, AlpenPay. It wants a text such as \"12.50 CHF\" and raises its own\nerrors. Write AlpenPayAdapter(client) with the same method charge(amount).\n  a) An AlpenPayError with the code \"NO_FUNDS\" becomes PaymentDeclined.\n  b) Every other AlpenPayError becomes PaymentUnavailable.\n  c) Keep the first error as the cause, so that you can still find the reason.",
-   "Now use both. Write Checkout(providers) with the method pay(amount).\n  a) Try the providers in order. If one is unavailable, try the next one.\n  b) If the customer can't pay, don't try the next provider.\n  c) If no provider works, raise PaymentUnavailable.\nCheckout must not know which providers there are."
+   "Your shop wants to call every payment provider in the same way:\n\n  payment.charge(Decimal(\"12.50\"))      # returns the id\n\nBut QuickPay works differently. Read the class QuickPay in the editor:\n\n  client = QuickPay()\n  client.create_charge(1250, \"chf\")\n  # {\"id\": \"qp_1\", \"status\": \"succeeded\"}\n\nWrite a class QuickPayAdapter(client) with the method charge(amount).\n  a) QuickPay wants cents as a whole number (int), and the currency \"chf\".\n  b) charge returns only the id, here \"qp_1\".\n  c) If the status is not \"succeeded\", raise PaymentDeclined.",
+   "The second provider is AlpenPay. It wants a text and returns the id. It also has its own\nerrors:\n\n  client = AlpenPay()\n  client.pay(\"12.50 CHF\")               # \"AP-1\", or raises AlpenPayError\n\nWrite AlpenPayAdapter(client) with the same method charge(amount).\n  a) The text always has two digits after the dot: \"5.00 CHF\".\n  b) An AlpenPayError with the code \"NO_FUNDS\" becomes PaymentDeclined.\n  c) Every other AlpenPayError becomes PaymentUnavailable.\n  d) Keep the first error as the cause, so that you can still find the reason. In Python,\n     this is `raise ... from error`.",
+   "Now use both. Write Checkout(providers) with the method pay(amount). `providers` is a list\nof adapters, and pay returns the id of the payment:\n\n  shop = Checkout([QuickPayAdapter(QuickPay()),\n                   AlpenPayAdapter(AlpenPay())])\n  shop.pay(Decimal(\"5\"))        # \"qp_1\"\n\n  a) Try the providers in order. If one raises PaymentUnavailable, try the next one.\n  b) If one raises PaymentDeclined, the customer can't pay. Don't try the next provider:\n     the error goes to the caller.\n  c) If no provider works, or if there are none, raise PaymentUnavailable.\nCheckout must not know which providers there are."
   ],
   "tests": [
    [
@@ -517,7 +559,7 @@ window.PROBLEMS = {
   "levels": [
    "A support agent should know the earlier conversations of a customer. The chat server\nreturns them page by page, from the oldest to the newest. Read the class HistoryApi.\n\n  api.get()          # {\"conversations\": [...], \"next\": \"p2\"}\n  api.get(\"p2\")      # {\"conversations\": [...], \"next\": None}, the last page\n\nA conversation looks like this:\n\n  {\"id\": \"c1\", \"tokens\": 120, \"products\": [\"tea\", \"mug\"]}\n\nWrite load_history(api, limit=None). It returns all conversations, the oldest first.\n  a) Follow \"next\" until it is None. A page can be empty and still have a next page.\n  b) Sometimes the last conversation of a page is there again on the next page. Keep each\n     id only once.\n  c) With a limit, return only the newest `limit` conversations.",
    "The LLM accepts only a limited number of tokens. Write fit_tokens(history, max_tokens). If the\nhistory has too many tokens, remove whole conversations, the oldest first, until it\nfits. Exactly max_tokens is fine. The given list must not change.",
-   "The agent also looks up all products of the conversations, and that is slow. Write\nfit_products(history, max_products). Remove whole conversations, the oldest first, until\nthere are at most max_products different products left. Return those products without\nrepeats, in the order in which they appear.\n  a) A product can be in several conversations, or twice in one. It is gone only when its\n     last conversation is gone.\n  b) It must be fast, also with 20,000 conversations. Don't count all products again\n     after each step."
+   "The agent also looks up all products of the conversations, and that is slow. Write\nfit_products(history, max_products). Remove whole conversations, the oldest first, until\nthere are at most max_products different products left. Return these products.\n\n  c1 is about tea and mug\n  c2 is about mug and pot\n  c3 is about cup\n\n  fit_products(history, 3)      # [\"mug\", \"pot\", \"cup\"], without c1\n\n  a) Return each product once, in the order in which they appear.\n  b) A product can be in several conversations, or twice in one. It is gone only when its\n     last conversation is gone.\n  c) It must be fast, also with 20,000 conversations. Don't count all products again\n     after each step."
   ],
   "tests": [
    [
@@ -787,9 +829,9 @@ window.PROBLEMS = {
   ],
   "trap": "Writing the retry logic into every place that calls the API, instead of using fetch() everywhere.",
   "levels": [
-   "You use the API of a web shop. api.get(path) returns the data, but sometimes it\nraises ServerError, and the next try works. Write\n  fetch(api, path, tries=4, sleep=time.sleep)\nIt returns the data and calls the API at most `tries` times. Between two calls\nit waits: sleep(1), then sleep(2), sleep(4) and so on. If the last try fails\ntoo, the ServerError goes to the caller. NotFound goes to the caller at once,\nbecause trying again doesn't help.",
-   "Now load the products. \"/products\" gives the list, \"/products/p1\" one product:\n  [{\"id\": \"p1\"}, {\"id\": \"p2\", \"fallback\": \"p7\"}]\n  {\"id\": \"p1\", \"name\": \"Tea\", \"replaced_by\": None}\nWrite load_products(api, sleep=time.sleep). For every entry of the list, return\nthe names in the same order:\n  a) If a product is NotFound, use the product with the id in \"fallback\".\n  b) If a product has \"replaced_by\": \"p9\", use product p9 instead. That one can\n     be replaced too.\n  c) If there is nothing to use, the name is None.\nAll calls must survive a ServerError as on level 1.",
-   "In the real shop, two more things happen:\n  a) Products replace each other in a circle: p1 -> p2 -> p1. Then there is\n     nothing to use, so try the fallback, or return None.\n  b) The shop limits the number of calls. Never load the same path again when\n     you already know the answer, including NotFound.\nYour earlier code must keep working."
+   "You use the API of a web shop. api.get(path) returns the data. But sometimes it raises\nServerError, and the next try works. Read the class FakeAPI, and write\nfetch(api, path, tries=4, sleep=time.sleep). It returns the data.\n  a) Call the API at most `tries` times.\n  b) Wait between two calls: sleep(1), then sleep(2), sleep(4) and so on. Don't wait after\n     the last call.\n  c) If the last try fails too, the ServerError goes to the caller.\n  d) NotFound goes to the caller at once, because trying again doesn't help.",
+   "Now load the products. \"/products\" gives a list of ids, and \"/products/p1\" one product:\n\n  api.get(\"/products\")\n  # [{\"id\": \"p1\"}, {\"id\": \"p2\", \"fallback\": \"p7\"}]\n  api.get(\"/products/p1\")\n  # {\"id\": \"p1\", \"name\": \"Tea\", \"replaced_by\": None}\n\nWrite load_products(api, sleep=time.sleep). It returns one name for each entry of the\nlist, in the same order: [\"Tea\", \"Pot\"].\n  a) If a product is NotFound, use the product with the id in \"fallback\". Above, p2 is\n     gone, so you use p7, the \"Pot\".\n  b) If a product has \"replaced_by\": \"p9\", use product p9 instead. That one can be\n     replaced too. \"replaced_by\" can also be missing.\n  c) If the new product is NotFound, use the fallback of the entry.\n  d) If there is nothing to use, the name is None.\nAll calls must survive a ServerError as on level 1.",
+   "In the real shop, two more things happen:\n  a) Products replace each other in a circle: p1 is replaced by p2, and p2 by p1. Then\n     there is nothing to use. Try the fallback, or return None.\n  b) The shop limits the number of calls. Never load the same path again when you already\n     know the answer, also if the answer was NotFound.\nYour earlier code must keep working."
   ],
   "tests": [
    [
@@ -916,7 +958,7 @@ window.PROBLEMS = {
   "trap": "A list with the order of the keys. list.remove() looks at all entries, so every call gets slow. The test with 20,000 entries then takes too long.",
   "levels": [
    "A cache has room for `capacity` entries. When it is full and a new entry comes, the\nentry goes that nobody has used for the longest time (LRU: least recently used).\n  get(key)   returns the value, or None if the key is not there.\n  put(key, value)   saves a value. An existing key gets the new value.\nBoth get and put count as \"used\". Both must be fast, also with a million entries: no\nloop over all entries.\n\n  cache = LRUCache(2)\n  cache.put(\"a\", 1)\n  cache.put(\"b\", 2)\n  cache.get(\"a\")         # 1, so \"b\" is now the oldest\n  cache.put(\"c\", 3)      # \"b\" goes",
-   "Two additions:\n  a) put(key, value, ttl=None): after ttl seconds, the entry counts as missing.\n     clock() returns the time in seconds.\n  b) stats() returns {\"hits\": ..., \"misses\": ...} for all calls of get.\n  c) If the cache is full, an expired entry goes first, even if somebody used it a\n     moment ago. A loop over the entries that have a ttl is fine here."
+   "Two additions. clock() returns the time in seconds:\n\n  cache.put(\"a\", 1, ttl=10)     # valid for 10 seconds\n  cache.get(\"a\")                # 1, and None after 10 seconds\n  cache.stats()                 # {\"hits\": 1, \"misses\": 1}\n\n  a) put(key, value, ttl=None): after exactly ttl seconds, the entry counts as missing.\n     Without a ttl, it never expires. A new put of the same key starts again.\n  b) stats() counts all calls of get. An expired entry is a miss.\n  c) If the cache is full, an expired entry goes first, even if somebody used it a moment\n     ago. A loop over the entries that have a ttl is fine here."
   ],
   "tests": [
    [
@@ -1216,15 +1258,19 @@ window.PROBLEMS = {
    "tool-use",
    "errors"
   ],
-  "kind": "list",
-  "source": "Cohere, Cognition",
+  "kind": "real",
+  "source": "Cresta, Sep 2026",
   "asked": [
    [
-    "Cohere",
+    "Cresta onsite: a chat agent with tools that books flights (Sep 2026)",
+    "https://prachub.com/interview-questions/build-a-tool-calling-chat-agent-that-searches-and-books-flights-via-a-rest-api"
+   ],
+   [
+    "Cohere (from a list)",
     "https://github.com/ombharatiya/FAANG-Coding-Interview-Questions/blob/main/AI-Companies-Interview-Questions.md"
    ],
    [
-    "Cognition",
+    "Cognition (from a list)",
     "https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise"
    ]
   ],
@@ -1236,9 +1282,9 @@ window.PROBLEMS = {
   ],
   "trap": "Letting an exception leave the loop. The model can often fix its own mistake, but only if it sees the error.",
   "levels": [
-   "An agent is a loop: the model asks for a tool, your code runs it, and the model\nsees the result. model.reply(messages) returns one of these:\n  {\"text\": \"It is 5.\"}\n  {\"tool\": \"add\", \"args\": {\"a\": 2, \"b\": 3}}\nThe first one is the final answer. The second one asks you to run a tool.\n\n`tools` is a dictionary from names to functions. Write run_agent, which returns\nthe text of the final answer.\n\nThe first message is {\"role\": \"user\", \"content\": question}. After every tool,\nadd two messages and ask the model again:\n  {\"role\": \"assistant\", \"tool\": \"add\", \"args\": {\"a\": 2, \"b\": 3}}\n  {\"role\": \"tool\", \"tool\": \"add\", \"content\": \"5\"}\nThe content is always a string.",
-   "Models make mistakes. The agent must never crash because of one:\n  a) The tool doesn't exist: the content is \"error: unknown tool 'fly'\".\n  b) The tool raises an exception, or gets wrong arguments: the content is\n     \"error: \" and the text of the exception.\nIn both cases the model sees the error and can try something else.\n  c) A new argument max_steps=5: ask the model at most that many times. If there\n     is still no answer, return \"Stopped after 5 steps\".",
-   "Some tools are dangerous, for example sending money.\n  a) A new argument approve=None: a function approve(tool, args) that returns\n     True or False. And needs_approval=(): the names of the dangerous tools. Ask\n     before such a tool runs. If the answer is False, don't run it. The content\n     is then \"error: not approved\".\n     If a tool needs approval and there is no approve function: not approved.\n  b) If the model asks for the same tool with the same arguments again, don't\n     run it a second time (and don't ask for approval again). Send the saved\n     result. The order of the arguments doesn't matter. Errors are not saved,\n     so the model can try those again."
+   "An agent is a loop: the model asks for a tool, your code runs it, and the model sees the\nresult. Write run_agent(model, tools, question). It returns the text of the final answer.\n\nmodel.reply(messages) returns one of these two:\n\n  {\"text\": \"It is 5.\"}                          # the final answer\n  {\"tool\": \"add\", \"args\": {\"a\": 2, \"b\": 3}}     # please run this tool\n\n`tools` is a dictionary from names to functions, for example {\"add\": add}. This is what you\nsend to the model after the first tool:\n\n  [{\"role\": \"user\", \"content\": \"What is 2 + 3?\"},\n   {\"role\": \"assistant\", \"tool\": \"add\", \"args\": {\"a\": 2, \"b\": 3}},\n   {\"role\": \"tool\", \"tool\": \"add\", \"content\": \"5\"}]\n\n  a) The model remembers nothing. Send the whole conversation each time.\n  b) After every tool, add two messages: what the model asked for, and the result. The\n     content is always a string.\n  c) A question can need several tools, one after the other. Go on until the model\n     returns a text.",
+   "Models make mistakes. The agent must never crash because of one. The model sees the error\nas the result of the tool, and can try something else:\n  a) The tool doesn't exist. The content is \"error: unknown tool 'fly'\".\n  b) The tool raises an exception, or gets wrong arguments. The content is \"error: \" and\n     the text of the exception, for example \"error: no file x\".\n\nSome models never stop. Add the argument `max_steps=5`:\n  c) Ask the model at most that many times. If there is still no answer, return \"Stopped\n     after 5 steps\". An answer in the last step still counts.",
+   "Some tools are dangerous, for example sending money. Add two arguments:\n\n  run_agent(model, tools, question,\n            approve=ask_boss, needs_approval=[\"pay\"])\n\n  a) `needs_approval` has the names of the dangerous tools (default: none). Before such a tool runs, call\n     approve(tool, args). It returns True or False.\n  b) If the answer is False, don't run the tool. The content is \"error: not approved\".\n  c) If a tool needs approval, but approve is None, it is not approved.\n\nModels also repeat themselves:\n  d) If the model asks for the same tool with the same arguments again, don't run it a\n     second time, and don't ask for approval again. Send the saved result. The order of\n     the arguments doesn't matter.\n  e) Errors are not saved, so the model can try those again."
   ],
   "tests": [
    [
@@ -1495,7 +1541,7 @@ window.PROBLEMS = {
   "trap": "Sleeping inside of the loop over the answers. Then one slow id stops all others.",
   "levels": [
    "Read the class BatchApi. Then write fetch_all(api, clock, ids). It gets the data of all\nids and returns a dictionary from id to data, in the order of `ids`.\n  a) Send as few calls as possible, in the order of `ids`. One call has at most 5 ids.\n  b) If an id is there twice, send it only once.\n\nOn this level, every request works at once.",
-   "Now some requests fail with status 429 and \"retry_after\": the number of seconds that you\nmust wait before you send this id again.\n  a) Never send an id too early. But don't wait for it either: other ids go first.\n  b) Put into each call the first ids (in the order of `ids`) that you may send now.\n  c) If you may send nothing now, sleep exactly until the first one is allowed. Use\n     clock.sleep(seconds).\n  d) The result is still in the order of `ids`.",
+   "Now some requests fail. Their answer has the status 429 and the number of seconds that you\nmust wait before you send this id again:\n\n  {\"id\": \"b\", \"status\": 429, \"retry_after\": 1}\n\nExample with the ids a to g. \"a\" fails and wants 3 seconds, \"b\" fails and wants 1 second:\n\n  second 0: send a, b, c, d, e\n  second 0: send f, g\n  second 1: send b\n  second 3: send a\n\n  a) Never send an id too early. But don't wait for it either: other ids go first.\n  b) Put into each call the first ids (in the order of `ids`) that you may send now, at\n     most 5.\n  c) If you may send nothing now, sleep exactly until the first one is allowed. Use\n     clock.sleep(seconds).\n  d) An id can fail several times. Each time, it has a new \"retry_after\".\n  e) The result is still in the order of `ids`.",
    "Some things never work:\n  a) Status 400 is a bad request. Don't send it again. Its data is None.\n  b) Send an id at most max_tries times. After that, its data is None.\n  c) The whole call can raise ConnectionError. Then nobody has an answer: all ids of this\n     call count one try more, and may be sent again after 1 second."
   ],
   "tests": [
@@ -1650,8 +1696,8 @@ window.PROBLEMS = {
   ],
   "trap": "A regular expression for the brackets. It fails as soon as there is an object inside of an object, or a bracket inside of a text.",
   "levels": [
-   "Some models write their tool calls into the normal text. Find them:\n\n  I will look it up. <tool>{\"tool\": \"search\", \"args\": {\"q\": \"tea\"}}</tool>\n\nparse_tool_calls(text) returns a list with all calls, in the order of the text:\n\n  [{\"tool\": \"search\", \"args\": {\"q\": \"tea\"}}]\n\n  a) A call without \"args\" gets {}.\n  b) If the text between the tags is not valid JSON, or has no \"tool\", the entry is\n     {\"error\": \"invalid call\"}. The model gets this back and can try again.",
-   "Another model forgets the tags. Now find every JSON object with a \"tool\" anywhere in\nthe text, with or without tags:\n\n  Sure! {\"tool\": \"search\", \"args\": {\"q\": \"a } b\"}} One moment.\n\n  a) Brackets inside of texts, such as \"a } b\", don't end the object.\n  b) Other objects, such as {\"price\": 5}, and single brackets are normal text. They are\n     no error if they are outside of tags.\n  c) An object inside of a found call is not a second call.\nEverything with tags works as before."
+   "Some models write their tool calls into the normal text. A real answer looks like this:\n\n~~~text\nI will look it up.\n<tool>{\"tool\": \"search\", \"args\": {\"q\": \"green tea\", \"limit\": 3}}</tool>\nAnd the price:\n<tool>\n{\"tool\": \"price\",\n \"args\": {\"id\": 7}}\n</tool>\n~~~\n\nWrite parse_tool_calls(text). It returns all calls, in the order of the text:\n\n  [{\"tool\": \"search\", \"args\": {\"q\": \"green tea\", \"limit\": 3}},\n   {\"tool\": \"price\", \"args\": {\"id\": 7}}]\n\n  a) The JSON can have several lines, and spaces around it.\n  b) A call without \"args\" gets {}.\n  c) If the text between the tags is not valid JSON, or has no \"tool\", the entry is\n     {\"error\": \"invalid call\"}. The model gets this back and can try again.",
+   "Another model forgets the tags. Now find every JSON object with a \"tool\" anywhere in the\ntext, with or without tags. It can also be in a code block:\n\n~~~text\nSure! {\"tool\": \"search\", \"args\": {\"q\": \"a } b\"}} One moment.\n~~~\n\n  a) Brackets inside of texts, such as \"a } b\", don't end the object.\n  b) Other objects, such as {\"price\": 5}, and single brackets are normal text. They are no\n     error if they are outside of tags.\n  c) An object inside of a found call is not a second call. But a call inside of another\n     object counts: {\"call\": {\"tool\": \"a\"}} has the call \"a\".\nEverything with tags works as before."
   ],
   "tests": [
    [
@@ -1908,12 +1954,18 @@ window.PROBLEMS = {
   ],
   "trap": "Deleting old messages in add(). Then you cannot summarize them later, and a bigger model does not help.",
   "levels": [
-   "A chatbot has to send the conversation with every request, but the model only\naccepts max_tokens. Write a class ChatMemory:\n\n  memory = ChatMemory(system=\"Be nice\", max_tokens=10)\n  memory.add(\"user\", \"Hello there\")\n  memory.messages()   returns what to send to the model:\n    [{\"role\": \"system\", \"content\": \"Be nice\"},\n     {\"role\": \"user\", \"content\": \"Hello there\"}]\n\nmessages() always starts with the system message. Then come the newest\nmessages that fit, in their normal order. Together, all of them may use at\nmost max_tokens. Start with the newest message and stop at the first one that\ndoesn't fit, so that there is never a hole in the conversation. Use the given\ncount_tokens(text) for the content of each message.",
-   "Tools make it harder. When the model calls a tool, two messages belong\ntogether. They have the same call_id:\n  memory.add(\"assistant\", \"search tea\", call_id=\"c1\")\n  memory.add(\"tool\", \"3 results\", call_id=\"c1\")\nThe messages in the result keep the call_id: {\"role\", \"content\", \"call_id\"}.\n  a) Models reject a request with only half of such a pair. Send both or none.\n  b) After the system message, the conversation must start with a \"user\"\n     message. Drop older messages until it does.",
-   "Dropped messages should not be forgotten. The class gets a new argument:\n  ChatMemory(system, max_tokens, summarize=None, summary_tokens=20)\nsummarize(old_summary, dropped) returns a new summary as text. The first time,\nold_summary is \"\". `dropped` holds only the messages that were not summarized\nbefore.\n  a) If something is dropped, put {\"role\": \"system\", \"content\": \"Summary: ...\"}\n     right after the first system message.\n  b) Keep summary_tokens free for it as soon as something has to be dropped.\n     If everything fits without a summary, nothing changes.\n  c) Every call of summarize costs money. Don't call it again if no new\n     message was dropped.\nWithout summarize, everything works as before."
+   "A chatbot has to send the conversation with every request, but the model accepts only\nmax_tokens. Write a class ChatMemory(system, max_tokens).\n  add(role, content)   saves a message.\n  messages()   returns what to send to the model.\n\n  memory = ChatMemory(system=\"Be nice\", max_tokens=6)   # 2 tokens\n  memory.add(\"user\", \"Is the tea free\")                 # 4 tokens\n  memory.add(\"assistant\", \"Yes it is\")                  # 3 tokens\n  memory.add(\"user\", \"And coffee\")                      # 2 tokens\n  memory.add(\"assistant\", \"Also free\")                  # 2 tokens\n\n  memory.messages()\n  # [{\"role\": \"system\", \"content\": \"Be nice\"},\n  #  {\"role\": \"user\", \"content\": \"And coffee\"},\n  #  {\"role\": \"assistant\", \"content\": \"Also free\"}]\n\n  a) The system message is always the first one. Then come the newest messages that fit,\n     in their normal order.\n  b) All messages together, with the system message, have at most max_tokens. Exactly\n     max_tokens is fine. Use the given count_tokens(text) for each content.\n  c) Start with the newest message, and stop at the first one that doesn't fit. So there\n     is never a hole in the conversation.\n  d) Don't delete messages. If max_tokens gets larger later, the old ones come back.",
+   "Tools make it harder. When the model calls a tool, two messages belong together. They have\nthe same call_id, and the messages in the result keep it:\n\n  memory.add(\"assistant\", \"search tea\", call_id=\"c1\")\n  memory.add(\"tool\", \"3 results\", call_id=\"c1\")\n  # {\"role\": \"assistant\", \"content\": \"search tea\", \"call_id\": \"c1\"}, ...\n\n  a) Models refuse a request with only half of such a pair. Send both or none.\n  b) After the system message, the conversation must start with a \"user\" message. Drop\n     older messages until it does.\n  c) Messages without a tool have no key \"call_id\".",
+   "Dropped messages should not be forgotten. The class gets two new arguments:\nChatMemory(system, max_tokens, summarize=None, summary_tokens=20).\n\nsummarize(old_summary, dropped) is a function that calls an LLM. It returns a new summary as\ntext. `dropped` is a list of messages. The first time, old_summary is \"\".\n\n  memory = ChatMemory(\"S\", max_tokens=8,\n                      summarize=summarize, summary_tokens=3)\n  # after \"a1 a2\", \"b1 b2\", \"c1 c2\" and \"d1 d2\", it sends:\n  # \"S\", \"Summary: ...\", \"c1 c2\", \"d1 d2\"\n\n  a) If something is dropped, put {\"role\": \"system\", \"content\": \"Summary: ...\"} right after\n     the first system message.\n  b) Keep summary_tokens free for it as soon as something has to be dropped. Above, 8 - 1 - 3\n     = 4 tokens are left for messages. If everything fits without a summary, nothing\n     changes.\n  c) `dropped` has only the messages that were not summarized before.\n  d) Every call of summarize costs money. Don't call it if no new message was dropped.\nWithout summarize, everything works as before."
   ],
   "tests": [
    [
+    [
+     "the example",
+     "memory = ChatMemory(system=\"Be nice\", max_tokens=6)\nfor role, text in [(\"user\", \"Is the tea free\"), (\"assistant\", \"Yes it is\"), (\"user\", \"And coffee\"), (\"assistant\", \"Also free\")]:\n    memory.add(role, text)",
+     "memory.messages()",
+     "[{'role': 'system', 'content': 'Be nice'}, {'role': 'user', 'content': 'And coffee'}, {'role': 'assistant', 'content': 'Also free'}]"
+    ],
     [
      "everything fits",
      "memory = ChatMemory(system=\"Be nice\", max_tokens=10)\nmemory.add(\"user\", \"Hello there\")\nmemory.add(\"assistant\", \"Hi\")",
@@ -2462,16 +2514,16 @@ window.PROBLEMS = {
    "chunking",
    "rag"
   ],
-  "kind": "list",
-  "source": "Harvey",
+  "kind": "real",
+  "source": "Harvey, Oct 2026",
   "asked": [
    [
-    "Harvey: chunks with overlap that keep semantic units",
-    "https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise"
+    "Harvey onsite: chunks with an overlap and their positions, for a RAG pipeline (Oct 2026)",
+    "https://prachub.com/interview-questions/build-a-small-rag-pipeline-in-a-notebook-with-vectorized-numpy-and-pandas"
    ],
    [
-    "Turing interview guide: a RAG pipeline without ready-made loaders",
-    "https://dataford.io/interview-guides/turing/genai-engineer"
+    "Harvey: chunks that keep semantic units (from a list)",
+    "https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise"
    ]
   ],
   "brief": "A RAG system for contracts needs chunks with an overlap. A sentence must never be cut in the middle.",
@@ -2482,12 +2534,24 @@ window.PROBLEMS = {
   ],
   "trap": "Looking for the chunk with text.find() afterwards. If the same sentence is there twice, you mark the wrong place.",
   "levels": [
-   "A RAG system searches in contracts. Write split_text(text, max_words). It returns a list of\nchunks. Each chunk has as many whole sentences as possible, but at most max_words words.\n\n  text = \"Tea is free. Coffee costs 2 francs. Water is free too.\"\n  split_text(text, 8)\n  # [\"Tea is free. Coffee costs 2 francs.\", \"Water is free too.\"]\n\n  a) A sentence ends with \".\", \"!\" or \"?\", if there is a space or a new line after it, and\n     then a capital letter. So \"see Art. 5\" and \"3.5 percent\" are not cut.\n  b) An empty line always ends a sentence. Headers often have no \".\" at the end.\n  c) Never cut a sentence. If one has more than max_words words, it is a chunk of its own.\n  d) Join the sentences of a chunk with one space.",
-   "A question can be about something between two chunks. So each chunk repeats the end of the\none before. With overlap=5, a new chunk starts with the last sentences of the previous\nchunk: as many whole sentences as have at most 5 words together.\n\n  text = \"A one. B two. C three. D four.\"\n  split_text(text, 4)\n  # [\"A one. B two.\", \"C three. D four.\"]\n  split_text(text, 4, overlap=2)\n  # [\"A one. B two.\", \"B two. C three.\", \"C three. D four.\"]\n\n  a) A chunk still has at most max_words words. If there is no room for the overlap and the\n     next sentence, take fewer sentences for the overlap.\n  b) Each chunk has at least one new sentence.",
-   "The app shows the source of each answer, and marks it in the original document. For this,\nwrite find_chunks(text, max_words, overlap=0). It makes the same chunks, but returns a pair\n(start, end) for each one. text[start:end] is the chunk, exactly as it is in the document,\nwith all its new lines.\n  a) The embedding model refuses chunks that are too long. So find_chunks also cuts a\n     sentence with more than max_words words, after each max_words words.\n  b) The pieces of a cut sentence follow the same rules as other sentences: they can share\n     a chunk with others, and they can be an overlap."
+   "A RAG system searches in contracts and rules. The texts have headers, normal sentences and\nlists:\n\n~~~text\n2. Payment\n\nCoffee costs 2 francs. Water is free.\nYou can pay with:\n- cash\n- card or app\n~~~\n\nWrite split_text(text, max_words). It returns a list of chunks. Each chunk has as many whole\nsentences as possible, but at most max_words words. With `max_words=10`:\n\n~~~\n[\"2. Payment\\nCoffee costs 2 francs. Water is free.\",\n \"You can pay with:\\n- cash\\n- card or app\"]\n~~~\n\n  a) A sentence ends with \".\", \"!\" or \"?\", if there is a space or a new line after it, and\n     then a capital letter. So \"see Art. 5\" and \"3.5 percent\" are not cut.\n  b) An empty line always ends a sentence. Headers often have no \".\" at the end.\n  c) A list item starts a new sentence. It is a line that starts with \"- \", \"* \" or a number\n     such as \"2. \". The number itself is not a sentence: \"2. Payment\" stays together.\n  d) Never cut a sentence. If one has more than max_words words, it is a chunk of its own.\n  e) Join the sentences with one space. But before and after a list item, use a new line.\n\nWords are separated by spaces, so \"- cash\" has two.",
+   "A question can be about something between two chunks. So each chunk repeats the end of the\none before. With `overlap=5`, a new chunk starts with the last sentences of the previous\nchunk: as many whole sentences as have at most 5 words together.\n\n  text = \"A one. B two. C three. D four.\"\n  split_text(text, 4)\n  # [\"A one. B two.\", \"C three. D four.\"]\n  split_text(text, 4, overlap=2)\n  # [\"A one. B two.\", \"B two. C three.\", \"C three. D four.\"]\n\n  a) A chunk still has at most max_words words. If there is no room for the overlap and the\n     next sentence, take fewer sentences for the overlap.\n  b) Each chunk has at least one new sentence.",
+   "The app shows the source of each answer and marks it in the original document. For this,\nwrite find_chunks(text, max_words, overlap=0). It makes the same chunks, but returns a pair\n(start, end) for each one:\n\n  text = \"Tea is free. Coffee costs 2 francs. Water is free too.\"\n  find_chunks(text, 8)          # [(0, 35), (36, 54)]\n  text[0:35]                    # \"Tea is free. Coffee costs 2 francs.\"\n\n  a) text[start:end] is the chunk, exactly as it is in the document, with all its spaces and\n     new lines. It has no spaces at the start or at the end.\n  b) The embedding model refuses chunks that are too long. So find_chunks also cuts a\n     sentence with more than max_words words, after each max_words words.\n  c) The pieces of a cut sentence follow the same rules as other sentences: they can share a\n     chunk with others, and they can be an overlap."
   ],
   "tests": [
    [
+    [
+     "a header and a list",
+     "text = \"\"\"2. Payment\n\nCoffee costs 2 francs. Water is free.\nYou can pay with:\n- cash\n- card or app\"\"\"",
+     "split_text(text, 10)",
+     "['2. Payment\\nCoffee costs 2 francs. Water is free.', 'You can pay with:\\n- cash\\n- card or app']"
+    ],
+    [
+     "c) list items",
+     "text = \"\"\"Bring:\n* a cup\n* a spoon\n\n1. Open the app.\n2. Pay. Then wait.\"\"\"",
+     "split_text(text, 4)",
+     "['Bring:\\n* a cup', '* a spoon', '1. Open the app.', '2. Pay.\\nThen wait.']"
+    ],
     [
      "the example",
      "text = \"Tea is free. Coffee costs 2 francs. Water is free too.\"",
@@ -2539,6 +2603,12 @@ window.PROBLEMS = {
    ],
    [
     [
+     "a list with an overlap",
+     "text = \"\"\"2. Payment\n\nCoffee costs 2 francs. Water is free.\nYou can pay with:\n- cash\n- card or app\"\"\"",
+     "split_text(text, 8, overlap=4)",
+     "['2. Payment\\nCoffee costs 2 francs.', 'Coffee costs 2 francs. Water is free.', 'Water is free. You can pay with:', 'You can pay with:\\n- cash', '- cash\\n- card or app']"
+    ],
+    [
      "the example",
      "text = \"A one. B two. C three. D four.\"",
      "split_text(text, 4, overlap=2)",
@@ -2582,6 +2652,12 @@ window.PROBLEMS = {
     ]
    ],
    [
+    [
+     "a header and a list",
+     "text = \"\"\"2. Payment\n\nCoffee costs 2 francs. Water is free.\nYou can pay with:\n- cash\n- card or app\"\"\"",
+     "[text[a:b] for a, b in find_chunks(text, 10)]",
+     "['2. Payment\\n\\nCoffee costs 2 francs. Water is free.', 'You can pay with:\\n- cash\\n- card or app']"
+    ],
     [
      "the positions",
      "text = \"Tea is free. Coffee costs 2 francs. Water is free too.\"",
@@ -2627,7 +2703,7 @@ window.PROBLEMS = {
    ]
   ],
   "start": "# ---------- your code ----------\ndef split_text(text, max_words, overlap=0):     # overlap: level 2\n    pass\n\n\ndef find_chunks(text, max_words, overlap=0):    # level 3\n    pass\n",
-  "solution": "import re\n\nGAP = re.compile(r\"(?<=[.!?])\\s+(?=[A-ZÄÖÜ])|\\s*\\n\\s*\\n\\s*\")\n\n\ndef sentences(text):\n    \"\"\"Returns the (start, end) of each sentence.\"\"\"\n    start, stop = len(text) - len(text.lstrip()), len(text.rstrip())\n    spans = []\n    for gap in GAP.finditer(text, start, stop):\n        spans.append((start, gap.start()))\n        start = gap.end()\n    if start < stop:\n        spans.append((start, stop))\n    return spans\n\n\ndef cut_long(text, spans, max_words):\n    pieces = []\n    for start, end in spans:\n        words = [m.span() for m in re.finditer(r\"\\S+\", text[start:end])]\n        for i in range(0, len(words), max_words):\n            part = words[i:i + max_words]\n            pieces.append((start + part[0][0], start + part[-1][1]))\n    return pieces\n\n\ndef group(text, spans, max_words, overlap):\n    \"\"\"Puts sentences together. Returns a list of lists of spans.\"\"\"\n    def size(some):\n        return sum(len(text[a:b].split()) for a, b in some)\n\n    chunks, current = [], []\n    for span in spans:\n        if current and size(current + [span]) > max_words:\n            chunks.append(current)\n            room = min(overlap, max_words - size([span]))\n            while current and size(current) > room:\n                current = current[1:]\n        current = current + [span]\n    return chunks + [current] if current else chunks\n\n\ndef split_text(text, max_words, overlap=0):\n    chunks = group(text, sentences(text), max_words, overlap)\n    return [\" \".join(text[a:b] for a, b in chunk) for chunk in chunks]\n\n\ndef find_chunks(text, max_words, overlap=0):\n    spans = cut_long(text, sentences(text), max_words)\n    return [(chunk[0][0], chunk[-1][1]) for chunk in group(text, spans, max_words, overlap)]",
+  "solution": "import re\n\nITEM = r\"(?:[-*]|\\d+\\.)\\s\"           # the start of a list item\nGAP = re.compile(r\"\\s*\\n\\s*\\n\\s*\"                    # an empty line\n                 r\"|\\s*\\n\\s*(?=\" + ITEM + \")\"         # before a list item\n                 r\"|(?<=[.!?])\\s+(?=[A-ZÄÖÜ])\")       # after . ! ?\n\n\ndef sentences(text):\n    \"\"\"Returns the (start, end) of each sentence.\"\"\"\n    start, stop = len(text) - len(text.lstrip()), len(text.rstrip())\n    spans = []\n    for gap in GAP.finditer(text, start, stop):\n        if re.fullmatch(r\"\\d+\\.\", text[start:gap.start()]):\n            continue                    # only the number of a list item\n        spans.append((start, gap.start()))\n        start = gap.end()\n    if start < stop:\n        spans.append((start, stop))\n    return spans\n\n\ndef cut_long(text, spans, max_words):\n    pieces = []\n    for start, end in spans:\n        words = [m.span() for m in re.finditer(r\"\\S+\", text[start:end])]\n        for i in range(0, len(words), max_words):\n            part = words[i:i + max_words]\n            pieces.append((start + part[0][0], start + part[-1][1]))\n    return pieces\n\n\ndef group(text, spans, max_words, overlap):\n    \"\"\"Puts sentences together. Returns a list of lists of spans.\"\"\"\n    def size(some):\n        return sum(len(text[a:b].split()) for a, b in some)\n\n    chunks, current = [], []\n    for span in spans:\n        if current and size(current + [span]) > max_words:\n            chunks.append(current)\n            room = min(overlap, max_words - size([span]))\n            while current and size(current) > room:\n                current = current[1:]\n        current = current + [span]\n    return chunks + [current] if current else chunks\n\n\ndef join(parts):\n    result = parts[0]\n    for before, part in zip(parts, parts[1:]):\n        line = re.match(ITEM, before) or re.match(ITEM, part)\n        result += (\"\\n\" if line else \" \") + part\n    return result\n\n\ndef split_text(text, max_words, overlap=0):\n    chunks = group(text, sentences(text), max_words, overlap)\n    return [join([text[a:b] for a, b in chunk]) for chunk in chunks]\n\n\ndef find_chunks(text, max_words, overlap=0):\n    spans = cut_long(text, sentences(text), max_words)\n    return [(chunk[0][0], chunk[-1][1]) for chunk in group(text, spans, max_words, overlap)]",
   "ask": [
    "What is the limit: words, letters or tokens?",
    "What should happen to a sentence that is too long?",
@@ -2665,11 +2741,23 @@ window.PROBLEMS = {
   ],
   "trap": "One cache for all users. \"What is my balance?\" is the same question for everybody, but not the same answer.",
   "levels": [
-   "Users ask the same thing in different words: \"Reset password?\" and \"How do I reset the\npassword?\" A semantic cache saves the vector of each question with its answer. Similar\nquestion, same answer, no LLM call.\n  put(question, answer)   saves an answer.\n  get(question)   returns the answer of the most similar question. Its cosine similarity\n     must be at least `threshold`. Otherwise it returns None.\n\n  cosine similarity of a and b = dot(a, b) / (length(a) * length(b))\n\nA vector that is all zeros is similar to nothing. With the same similarity, the older\nentry wins. Use plain Python, no numpy.",
-   "For the real app:\n  a) ask(question, llm) does everything: it returns the answer from the cache, or it\n     calls llm(question), saves the answer and returns it. It calls embed only once,\n     because embeddings cost money.\n  b) If llm returns None, don't save that.\n  c) With max_size, the cache has at most this many entries. The one that was not used\n     for the longest time goes. A hit counts as used.\n  d) get, put and ask have a new argument user=None. Answers for one user must never go\n     to another user."
+   "Users ask the same thing in different words: \"Reset password?\" and \"How can I reset a\npassword?\" A semantic cache compares the meaning, not the letters. If the question is\nsimilar enough to an old one, the user gets the old answer, without an LLM call.\n\nembed(text) returns a vector: a list of numbers. Here it is a toy. Real ones have about\n1000 numbers.\n\n  embed(\"Reset password?\")              # [1, 1, 0, 0, 0, 0]\n\n  cache = SemanticCache(embed, threshold=0.9)\n  cache.put(\"Reset password?\", \"Click on Forgot.\")\n  cache.get(\"How can I reset a password?\")      # \"Click on Forgot.\"\n  cache.get(\"What is the price?\")               # None\n\n  a) get returns the answer of the most similar question. Its cosine similarity must be at\n     least `threshold`. Otherwise get returns None.\n  b) A vector that is all zeros is similar to nothing.\n  c) With the same similarity, the older entry wins.\n\n  cosine similarity of a and b = dot(a, b) / (length(a) * length(b))\n\nUse plain Python, no numpy.",
+   "For the real app:\n  a) ask(question, llm) does everything. If there is a similar question in the cache, it\n     returns that answer. If not, it calls llm(question), saves the answer and returns it.\n  b) ask calls embed only once, because embeddings cost money.\n  c) If llm returns None, don't save that.\n  d) With max_size, the cache has at most this many entries. The one that was not used for\n     the longest time goes. A hit counts as used.\n  e) get, put and ask have a new argument `user=None`. Answers for one user must never go to\n     another user: \"What is my balance?\" has a different answer for everybody."
   ],
   "tests": [
    [
+    [
+     "the example",
+     "cache = SemanticCache(embed, threshold=0.9)\ncache.put(\"Reset password?\", \"Click on Forgot.\")",
+     "[cache.get(\"How can I reset a password?\"), cache.get(\"What is the price?\")]",
+     "['Click on Forgot.', None]"
+    ],
+    [
+     "c) the same similarity",
+     "cache = SemanticCache(embed)\ncache.put(\"price\", \"old\")\ncache.put(\"the price\", \"other\")\ncache.put(\"price\", \"new\")",
+     "cache.get(\"price?\")",
+     "'old'"
+    ],
     [
      "the same words",
      "cache = SemanticCache(embed)\ncache.put(\"reset password\", \"Click on Forgot.\")",
@@ -2937,9 +3025,13 @@ window.PROBLEMS = {
    "streaming",
    "structured-output"
   ],
-  "kind": "list",
-  "source": "Cohere",
+  "kind": "real",
+  "source": "GitHub, Dec 2026",
   "asked": [
+   [
+    "GitHub: read and show a streamed LLM answer, in JavaScript (Dec 2026)",
+    "https://www.hellointerview.com/community/questions/llm-stream-parser/cmx58wlsr01al01ad6qosv0x5"
+   ],
    [
     "Cohere: a parser for streamed answers",
     "https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise"
@@ -2957,9 +3049,9 @@ window.PROBLEMS = {
   ],
   "trap": "Decoding every chunk to text at once. It works with English and crashes on the first \"ü\" or emoji that is cut in half.",
   "levels": [
-   "An LLM sends its answer in small events while it is still writing. Each event\nis one line that starts with \"data: \" and holds JSON, followed by an empty\nline. The last event is \"data: [DONE]\". The network gives you bytes:\n\n  b'data: {\"text\": \"Hel\"}\\n\\ndata: {\"text\": \"lo\"}\\n\\n'\n\nWrite a class StreamParser:\n  feed(chunk)   takes the next bytes and returns the new texts: [\"Hel\", \"lo\"]\n  done          is False, and True after [DONE]\n\nOn this level, a chunk always holds complete events, one or more.",
-   "A real network cuts the data anywhere: in the middle of a line, and even in\nthe middle of a letter such as \"ü\", which is 2 bytes long.\n  a) feed() returns only the texts of events that are complete. Keep the rest\n     for the next call.\n  b) Lines can end with \"\\r\\n\".\n  c) Lines that start with \":\" are only there to keep the connection open.\n     Skip them.\n  d) Events without \"text\" give no text.",
-   "The model can also call tools. A tool call comes in pieces. The first piece has\nthe name, and the arguments are a JSON text that is cut anywhere:\n  {\"tool\": {\"index\": 0, \"name\": \"search\"}}\n  {\"tool\": {\"index\": 0, \"arguments\": \"{\\\"q\\\": \\\"te\"}}\n  {\"tool\": {\"index\": 0, \"arguments\": \"a\\\"}\"}}\nAdd a method tool_calls(). It returns all calls that are complete, sorted by\nindex:  [{\"name\": \"search\", \"arguments\": {\"q\": \"tea\"}}]\n  a) Pieces of several calls can be mixed.\n  b) A call is complete when its arguments are valid JSON.\n  c) A call can come without any arguments. Then it is complete once the\n     stream is done, with {}."
+   "An LLM sends its answer in small events while it is still writing. This is what comes over\nthe network:\n\n~~~text\ndata: {\"text\": \"Hel\"}\n\ndata: {\"text\": \"lo\"}\n\ndata: [DONE]\n~~~\n\nEach event is one line that starts with \"data: \" and has JSON after it. Then comes an empty\nline. The last event is \"data: [DONE]\". Write a class StreamParser.\n  feed(chunk)   takes the next bytes and returns a list with the new texts.\n  done   is False at the start, and True after [DONE].\n\n  parser = StreamParser()\n  parser.feed(b'data: {\"text\": \"Hel\"}\\n\\ndata: {\"text\": \"lo\"}\\n\\n')\n  # [\"Hel\", \"lo\"]\n  parser.feed(b'data: [DONE]\\n\\n')\n  # []\n\nOn this level, a chunk always has complete events, one or more.",
+   "A real network cuts the data anywhere: in the middle of a line, and even in the middle of a\nletter. \"ü\" is 2 bytes long, and an emoji is 4.\n\n  parser.feed(b'data: {\"te')            # []\n  parser.feed(b'xt\": \"a\"}\\n\\n')         # [\"a\"]\n\n  a) feed returns only the texts of complete events. Keep the rest for the next call.\n  b) Lines can end with \"\\n\" or with \"\\r\\n\".\n  c) Lines that start with \":\" are only there to keep the connection open. Skip them.\n  d) An event can have no \"text\", for example {\"model\": \"x\"}. It gives no text.",
+   "The model can also call tools. A tool call comes in pieces. The first piece has the name.\nThe arguments are a JSON text that is cut anywhere:\n\n  {\"tool\": {\"index\": 0, \"name\": \"search\"}}\n  {\"tool\": {\"index\": 0, \"arguments\": \"{\\\"q\\\": \\\"te\"}}\n  {\"tool\": {\"index\": 0, \"arguments\": \"a\\\"}\"}}\n\nTogether, the arguments are {\"q\": \"tea\"}. Add a method tool_calls(). It returns all calls\nthat are complete, sorted by index:\n\n  [{\"name\": \"search\", \"arguments\": {\"q\": \"tea\"}}]\n\n  a) The pieces of several calls can be mixed. The index says which call it is.\n  b) A call is complete when its arguments are valid JSON.\n  c) A call can come without any arguments. Then it is complete once the stream is done,\n     with {}.\n  d) Texts and tools can be in the same stream."
   ],
   "tests": [
    [
@@ -3152,9 +3244,13 @@ window.PROBLEMS = {
    "vector-similarity",
    "hybrid-search"
   ],
-  "kind": "list",
-  "source": "Interview guide",
+  "kind": "real",
+  "source": "Harvey, Mar 2026",
   "asked": [
+   [
+    "Harvey onsite: search and evaluation for a simple RAG (Mar 2026)",
+    "https://prachub.com/interview-questions/implement-retrieval-and-evaluation-for-a-simple-rag"
+   ],
    [
     "AI interview guide 2026: a small RAG path",
     "https://www.aimlinterviews.io/blog/ai-coding-interview"
@@ -3168,12 +3264,18 @@ window.PROBLEMS = {
   ],
   "trap": "Filtering the hidden documents at the end. It returns too few results, and the hidden ones change the points of the others.",
   "levels": [
-   "You build the search for a chatbot. Every document has a vector (a list of\nnumbers), which an embedding model has already calculated:\n  {\"id\": \"d1\", \"text\": \"How to reset a password\", \"vector\": [0.1, 0.9]}\n\nWrite vector_search(query_vector, docs, k=3). It returns the ids of the k\ndocuments with the highest cosine similarity, the best one first. With the same\nsimilarity, sort by id. A vector that is all zeros has similarity 0.\n\n  cosine similarity of a and b = dot(a, b) / (length(a) * length(b))\n\nUse plain Python, no numpy.",
-   "Vectors are bad at exact words such as \"E-404\". So combine two rankings. Write\n  search(query, query_vector, docs, k=3, groups=())\n  a) Keyword ranking: count how many different words of the query are in the\n     text. A word consists of letters, digits and \"-\"; capital letters don't\n     matter. More words is better, then sort by id. Documents without any of\n     the words are not in this ranking.\n  b) Vector ranking: all documents, as on level 1.\n  c) Every ranking gives a document 1 / (60 + position) points. The best\n     document has position 1. Add up the points and return the k best ids, and\n     sort by id when the points are the same. (This is called reciprocal rank\n     fusion.)\n  d) A document can have \"groups\": [\"hr\"]. Then only users who are in one of\n     these groups may find it. Documents without groups are for everybody.\n     Hidden documents must not influence the ranking.",
-   "Now prepare the text for the LLM, and check its answer.\n  build_context(docs, max_words)   gets the found documents, the best one first,\n     and returns (context, ids). The context has one line per source:\n       [1] How to reset a password\n       [2] ...\n     Leave out a document with the same text as an earlier one (capital letters\n     and spaces don't matter). Skip a document whose text has more words than\n     are left of max_words, and try the next one. ids are the ids of the used\n     documents.\n  check_answer(answer, ids)   finds sources such as [2] in the answer of the LLM\n     and returns {\"used\": [...], \"invented\": [...]}: the ids of the documents\n     that were used, and the numbers that don't exist. Both without repeats, in\n     the order of the answer."
+   "You build the search for a chatbot. Every document has a vector (a list of numbers) that an\nembedding model has already calculated:\n\n  docs = [\n      {\"id\": \"d1\", \"text\": \"Reset a password\", \"vector\": [0.1, 0.9]},\n      {\"id\": \"d2\", \"text\": \"Our prices\", \"vector\": [0.8, 0.2]},\n  ]\n\n  vector_search([0, 1], docs, k=1)      # [\"d1\"]\n\nWrite vector_search(query_vector, docs, k=3). It returns the ids of the k documents with the\nhighest cosine similarity, the best one first.\n  a) With the same similarity, sort by id.\n  b) A vector that is all zeros has similarity 0.\n  c) If there are fewer than k documents, return all.\n\n  cosine similarity of a and b = dot(a, b) / (length(a) * length(b))\n\nUse plain Python, no numpy.",
+   "Vectors are bad at exact words such as \"E-404\". So make two rankings and combine them. Write\n`search(query, query_vector, docs, k=3, groups=())`.\n  a) Keyword ranking: count how many different words of the query are in the text. More\n     words is better, then sort by id. Leave out documents without any of the words.\n  b) A word has letters, digits and \"-\", so \"E-404\" is one word. Capital letters don't\n     matter.\n  c) Vector ranking: all documents, as on level 1.\n  d) Each ranking gives a document 1 / (60 + position) points. The best document has the\n     position 1. Add up the points. Return the k best ids, and sort by id if the points are\n     the same. This is called reciprocal rank fusion.\n\nExample: a document is number 2 for the keywords and number 1 for the vectors. It gets\n1/62 + 1/61 points.\n\n  e) A document can have \"groups\": [\"hr\"]. Then only users in one of these groups may find\n     it. Documents without groups are for everybody.\n  f) Hidden documents must not take a position in the rankings.",
+   "Now prepare the text for the LLM, and check its answer. Write two functions.\n\nbuild_context(docs, max_words) gets the found documents, the best one first. It returns the\ncontext and the ids of the used documents:\n\n  (\"[1] Reset a password\\n[2] Our prices\", [\"d1\", \"d2\"])\n\n  a) One line for each document, with a number that starts at 1.\n  b) Leave out a document with the same text as an earlier one. Capital letters and the\n     number of spaces don't matter.\n  c) All texts together have at most max_words words. The numbers [1] don't count. If a\n     document doesn't fit any more, skip it and try the next one.\n\ncheck_answer(answer, ids) finds the sources in the answer of the LLM:\n\n  check_answer(\"Click reset [1]. See also [7].\", [\"d1\", \"d2\"])\n  # {\"used\": [\"d1\"], \"invented\": [7]}\n\n  d) \"used\" has the ids of the documents, and \"invented\" the numbers that don't exist. The\n     number 0 doesn't exist either.\n  e) Both have no repeats, and they are in the order of the answer."
   ],
   "tests": [
    [
+    [
+     "the example",
+     "docs = [{\"id\": \"d1\", \"text\": \"How to reset a password\", \"vector\": [0.1, 0.9]},\n        {\"id\": \"d2\", \"text\": \"Our prices\", \"vector\": [0.8, 0.2]}]",
+     "[vector_search([0, 1], docs, k=1), vector_search([0, 1], docs, k=9)]",
+     "[['d1'], ['d1', 'd2']]"
+    ],
     [
      "the length of a vector does not matter",
      "docs = [\n    {\"id\": \"a\", \"text\": \"\", \"vector\": [9, 9]},\n    {\"id\": \"b\", \"text\": \"\", \"vector\": [0.1, 0]},\n    {\"id\": \"c\", \"text\": \"\", \"vector\": [-1, 0]},\n]",
@@ -3270,9 +3372,14 @@ window.PROBLEMS = {
   "theory": [
    "hybrid-search"
   ],
-  "kind": "practice",
-  "source": "",
-  "asked": [],
+  "kind": "real",
+  "source": "MongoDB",
+  "asked": [
+   [
+    "MongoDB: a search engine with an inverted index and TF-IDF, a similar formula",
+    "https://prachub.com/interview-questions/design-a-resume-search-engine-with-an-inverted-index-and-tf-idf-ranking"
+   ]
+  ],
   "follow": [
    "When does keyword search beat vector search?",
    "How would you combine both rankings?",
@@ -3280,8 +3387,8 @@ window.PROBLEMS = {
   ],
   "trap": "Counting how often a word is there, not in how many documents it is, for the idf.",
   "levels": [
-   "Most search engines sort documents with a formula called BM25. The formula is given;\nyou write the code. BM25(docs) gets a list of texts.\n  words(text)   returns the words in small letters. A word consists of letters and\n     digits: words(\"Hello, E-404!\") is [\"hello\", \"e\", \"404\"].\n  idf(word)   returns ln(1 + (N - n + 0.5) / (n + 0.5)). N is the number of documents, n\n     the number of documents with this word. Rare words count more.\n  score(query, i)   returns the points of document i. Add this up for every word of the\n     query:\n\n  idf * f * (k1 + 1) / (f + k1 * (1 - b + b * length / average))\n\nHere f says how often the word is in the document, length is the number of words of\nthe document, and average is the average length of all documents.",
-   "Now make it useful:\n  search(query, k=3)   returns the best k documents as (i, points), the best one first.\n     Leave out documents with 0 points. With the same points, the smaller i comes first.\n  add(text)   adds a document. All formulas must know it at once.\n  a) search() must be fast: look only at documents that contain a word of the query.\n  b) A word that is twice in the query counts once."
+   "Most search engines sort documents with a formula called BM25. A document gets many points if\nthe words of the query are often in it, if these words are rare in the other documents, and\nif the document is short. The formula is given; you write the code.\n\n  docs = [\"the cat sat\", \"the dog\", \"the cat and the other cat sleep\"]\n  bm = BM25(docs)\n  bm.words(\"Hello, E-404!\")     # [\"hello\", \"e\", \"404\"]\n  bm.idf(\"cat\")                 # 0.47\n  bm.score(\"cat\", 0)            # 0.5296, the points of docs[0]\n\n  words(text)   returns the words in small letters. A word has only letters and digits.\n  idf(word)   returns ln(1 + (N - n + 0.5) / (n + 0.5)). N is the number of documents, n\n     the number of documents with this word. Rare words get more.\n  score(query, i)   returns the points of document i: the sum of this formula for every\n     word of the query.\n\n  idf * f * (k1 + 1) / (f + k1 * (1 - b + b * length / average))\n\nHere f says how often the word is in the document, length is the number of words of the\ndocument, and average is the average length of all documents. A word that is not in the\ndocument gives 0 points.",
+   "Now make it useful:\n\n  bm.search(\"cat\")              # [(2, 0.541...), (0, 0.529...)]\n  bm.add(\"a small bird\")\n  bm.search(\"bird\")             # the new document has the number 3\n\n  search(query, k=3)   returns the best k documents as (i, points), the best one first.\n  add(text)   adds a document. All formulas must know it at once.\n  a) Leave out documents with 0 points. With the same points, the smaller i comes first.\n  b) A word that is twice in the query counts once.\n  c) search must be fast: look only at documents that have a word of the query. For this,\n     save for each word where it is. This is called an inverted index."
   ],
   "tests": [
    [
@@ -3403,7 +3510,7 @@ window.PROBLEMS = {
   "levels": [
    "You have a list of prompts and a slow LLM. `await llm.complete(prompt)` returns\none answer. Asking one after the other takes far too long.\n\nWrite ask_all(llm, prompts, max_concurrent=5). It returns the answers as a list,\nin the order of the prompts. Send several prompts at the same time, but never\nmore than max_concurrent.",
    "Now calls can fail. Add two arguments: timeout=1.0 and retries=2.\n  a) If a call takes longer than `timeout` seconds, stop waiting for it.\n  b) After a timeout or a RateLimitError, try again, at most `retries` more\n     times. Wait a little before each new try: 0.1 seconds, then 0.2, 0.4 ...\n  c) If a prompt still fails, its result is None. All others must arrive.\n  d) A prompt that is waiting for its next try must not block a free place.",
-   "The customer pays for every call and wants to see the progress.\n  a) If the same prompt is in the list more than once, send it only once. All\n     its places in the result get the same answer.\n  b) A new argument on_progress=None: a function that is called as\n     on_progress(done, total) each time a prompt is finished, also when it\n     failed for good. `total` is the number of different prompts.\n  c) A new argument max_calls=None: never send more calls than that, and count\n     the new tries too. A prompt that gets no call any more is None."
+   "The customer pays for every call and wants to see the progress.\n  a) If the same prompt is in the list more than once, send it only once. For [\"a\", \"b\",\n     \"a\"], you send \"a\" and \"b\", and the result still has three answers.\n  b) A new argument `on_progress=None`. It is a function. Call on_progress(done, total) each\n     time a prompt is finished, also when it failed for good. `total` is the number of\n     different prompts. For the list above: (1, 2), then (2, 2).\n  c) A new argument `max_calls=None`. Never send more calls than that. New tries count too. A\n     prompt that gets no call any more is None."
   ],
   "tests": [
    [
@@ -3497,9 +3604,14 @@ window.PROBLEMS = {
   "theory": [
    "evaluation"
   ],
-  "kind": "practice",
-  "source": "",
-  "asked": [],
+  "kind": "real",
+  "source": "Harvey, Mar 2026",
+  "asked": [
+   [
+    "Harvey onsite: search and evaluation (recall, MRR) for a simple RAG (Mar 2026)",
+    "https://prachub.com/interview-questions/implement-retrieval-and-evaluation-for-a-simple-rag"
+   ]
+  ],
   "follow": [
    "Recall or precision: which one matters more for RAG?",
    "How do you measure the answer of the LLM, not only the search?",
@@ -3507,11 +3619,17 @@ window.PROBLEMS = {
   ],
   "trap": "Looking only at the average. It can go up although important questions got worse. That is why compare() exists.",
   "levels": [
-   "You changed the search of your RAG app. Is it better now? You need numbers. `found` is\nthe list of ids from the search, the best one first. `relevant` is the list of ids that\na person marked as right.\n  recall_at_k(found, relevant, k)   is the part of the relevant documents that are in the\n     first k results.\n  precision_at_k(found, relevant, k)   is the part of the first k results that are\n     relevant. Always divide by k, also if there are fewer results.\n  reciprocal_rank(found, relevant)   is 1 / the position of the first relevant result.\n     First place: 1, second place: 0.5. Nothing relevant: 0.",
-   "A test set is a list of cases:\n\n  {\"id\": 1, \"question\": \"How do I reset my password?\", \"relevant\": [\"d1\", \"d7\"]}\n\n  evaluate(cases, search, k=3)   calls search(question) for each case and returns the\n     averages: {\"recall\": ..., \"precision\": ..., \"mrr\": ...}. MRR is the average\n     reciprocal rank, within the first k results only.\n  compare(cases, old, new, k=3)   gets two search functions and returns\n     {\"better\": [ids], \"worse\": [ids]}: the cases where the recall changed.\n\n  a) Skip cases without relevant documents.\n  b) If no case is left, all averages are 0."
+   "You changed the search of your RAG app. Is it better now? You need numbers. `found` is the\nlist of ids from the search, the best one first. `relevant` is the list of ids that a person\nmarked as right.\n\n  found = [\"d3\", \"d1\", \"d9\"]\n  relevant = [\"d1\", \"d7\"]\n  recall_at_k(found, relevant, 3)       # 0.5: d1 is there, d7 not\n  precision_at_k(found, relevant, 3)    # 0.333: 1 of 3 is right\n  reciprocal_rank(found, relevant)      # 0.5: d1 is in place 2\n\n  recall_at_k(found, relevant, k)   is the part of the relevant documents that are in the\n     first k results.\n  precision_at_k(found, relevant, k)   is the part of the first k results that are\n     relevant. Always divide by k, also if there are fewer results.\n  reciprocal_rank(found, relevant)   is 1 / the position of the first relevant result. If\n     nothing is relevant, it is 0.\n  a) If the same id is there twice, count it once.",
+   "A test set is a list of cases. A search is a function that gets a question and returns a list\nof ids:\n\n  cases = [\n      {\"id\": 1, \"question\": \"Reset password?\", \"relevant\": [\"d1\", \"d7\"]},\n      {\"id\": 2, \"question\": \"Tea price?\", \"relevant\": [\"d4\"]},\n  ]\n  search(\"Reset password?\")     # [\"d1\", \"d5\", \"d6\"]\n  search(\"Tea price?\")          # [\"d2\", \"d4\", \"d8\"]\n\n  evaluate(cases, search)\n  # {\"recall\": 0.75, \"precision\": 0.333, \"mrr\": 0.75}\n  compare(cases, search, better_search)\n  # {\"better\": [1], \"worse\": []}\n\n  evaluate(cases, search, k=3)   calls search(question) for each case and returns the\n     averages. MRR is the average reciprocal rank, within the first k results only.\n  compare(cases, old, new, k=3)   gets two searches. It returns the ids of the cases where\n     the recall is now better, and where it is worse.\n  a) Skip cases without relevant documents.\n  b) If no case is left, all averages are 0.\n  c) Call the search only once for each case."
   ],
   "tests": [
    [
+    [
+     "the example",
+     "found, relevant = [\"d3\", \"d1\", \"d9\"], [\"d1\", \"d7\"]",
+     "(recall_at_k(found, relevant, 3), round(precision_at_k(found, relevant, 3), 3), reciprocal_rank(found, relevant))",
+     "(0.5, 0.333, 0.5)"
+    ],
     [
      "recall",
      "",
@@ -3544,6 +3662,12 @@ window.PROBLEMS = {
     ]
    ],
    [
+    [
+     "the example",
+     "cases = [{\"id\": 1, \"question\": \"Reset password?\", \"relevant\": [\"d1\", \"d7\"]}, {\"id\": 2, \"question\": \"Tea price?\", \"relevant\": [\"d4\"]}]\nsearch = {\"Reset password?\": [\"d1\", \"d5\", \"d6\"], \"Tea price?\": [\"d2\", \"d4\", \"d8\"]}.get\nbetter_search = {\"Reset password?\": [\"d1\", \"d7\", \"d6\"], \"Tea price?\": [\"d4\", \"d2\", \"d8\"]}.get",
+     "({name: round(v, 3) for name, v in evaluate(cases, search).items()}, compare(cases, search, better_search))",
+     "({'recall': 0.75, 'precision': 0.333, 'mrr': 0.75}, {'better': [1], 'worse': []})"
+    ],
     [
      "averages",
      "cases = [{\"id\": 1, \"question\": \"q1\", \"relevant\": [\"a\", \"b\"]}, {\"id\": 2, \"question\": \"q2\", \"relevant\": [\"c\"]}, {\"id\": 3, \"question\": \"q3\", \"relevant\": []}]\nold = {\"q1\": [\"a\", \"x\", \"b\"], \"q2\": [\"x\", \"c\"], \"q3\": [\"x\"]}.get\nnew = {\"q1\": [\"a\", \"x\", \"y\"], \"q2\": [\"x\", \"y\", \"z\", \"c\"], \"q3\": [\"x\"]}.get",
@@ -3753,8 +3877,211 @@ window.PROBLEMS = {
   ],
   "idea": "ChatApp knows only the method answer(). The memory for one channel comes from the app. What is true for all channels belongs into the bot itself."
  },
- "support_agent": {
+ "markdown_packer": {
   "no": 32,
+  "title": "Markdown chunks with a size limit",
+  "topic": "Chunks and search",
+  "diff": "Hard",
+  "minutes": 45,
+  "theory": [
+   "chunking"
+  ],
+  "kind": "real",
+  "source": "Sierra, May 2026",
+  "asked": [
+   [
+    "Sierra technical screen: header-aware chunks with a limit",
+    "https://prachub.com/interview-questions/split-markdown-into-header-aware-chunks"
+   ],
+   [
+    "Sierra phone screen (2 reports, May 2026)",
+    "https://www.fastprep.io/problems/sierra-markdown-header-chunks"
+   ]
+  ],
+  "brief": "Split a long Markdown document for an embedding model. No chunk may be too long, and each one must make sense on its own.",
+  "reports": 2,
+  "follow": [
+   "The limit is in tokens. What do you change, and why is counting slow now?",
+   "How would you add an overlap between the chunks?",
+   "A user finds a chunk. How does your app show the place in the document?",
+   "Is it better to fill the chunks, or to have one chunk for each section? How do you measure it?"
+  ],
+  "trap": "A header at the end of a chunk, without its text. Put each header together with the next line before you fill the chunks.",
+  "levels": [
+   "An embedding model accepts only short texts, and each call costs money. So we want few\nchunks, as full as possible. Write pack_markdown(text, max_size). It returns a list of\nchunks with at most max_size characters.\n\nThis is the document:\n\n~~~text\n# Drinks\n## Tea\nGreen or black.\n## Coffee\nWith milk.\nOr without.\n## Water\nFree.\n~~~\n\nWith `max_size=60`, the result has two chunks. Each one has parts of two sections:\n\n~~~\n[\"# Drinks\\n## Tea\\nGreen or black.\\n## Coffee\\nWith milk.\",\n \"# Drinks\\n## Coffee\\nOr without.\\n## Water\\nFree.\"]\n~~~\n\n  a) Never cut a line. Put as many lines as possible into each chunk, in the order of the\n     document. One chunk can have two, three or more \"##\" sections.\n  b) If a chunk starts in the middle of a section, it first repeats the headers above it.\n     Here, these are \"# Drinks\" and \"## Coffee\". If a chunk starts with a header, it\n     repeats only the headers above this one.\n  c) A header stays together with the next line of text. At the end of a chunk, it would\n     be useless.\n  d) All characters count: also the repeated headers and the new lines. Exactly max_size\n     is fine.\n  e) If a line and its headers are too long together, they are a chunk of their own.\n  f) Remove empty lines at the start and at the end of a chunk. In the middle, they stay.\n\nA header is 1 to 6 \"#\", a space and a text, at the start of a line.",
+   "Some parts make sense only as a whole. Never cut inside of them:\n  a) A code block. It goes from a line that starts with three backticks to the next line\n     that starts with three backticks. Inside of it, a line such as \"# install\" is a\n     comment, not a header.\n  b) A bullet, together with the indented lines below it. A bullet starts with \"- \" or\n     \"* \", or with a number: \"1. \".\n\n~~~text\n- Tea\n  - green\n  - black\n- Coffee\n~~~\n\nHere you may cut only before \"- Coffee\". The first three lines are one part.\n\n  c) If a part and its headers are too long together, they are a chunk of their own.",
+   "A row of a table is useless without the names of its columns. A table is a group of lines\nthat start with \"|\":\n\n~~~text\n| Drink  | CHF |\n|--------|-----|\n| Tea    | 3   |\n| Coffee | 4   |\n~~~\n\n  a) You may cut between two rows. Then the next chunk repeats the first two lines of the\n     table, after the headers of the document.\n  b) The first two lines of a table stay together with its first row.\n  c) The repeated lines count for max_size too."
+  ],
+  "tests": [
+   [
+    [
+     "the example",
+     "doc = \"\"\"# Drinks\n## Tea\nGreen or black.\n## Coffee\nWith milk.\nOr without.\n## Water\nFree.\"\"\"",
+     "pack_markdown(doc, 60)",
+     "['# Drinks\\n## Tea\\nGreen or black.\\n## Coffee\\nWith milk.', '# Drinks\\n## Coffee\\nOr without.\\n## Water\\nFree.']"
+    ],
+    [
+     "everything fits",
+     "doc = \"\"\"# Drinks\n## Tea\nGreen or black.\n## Coffee\nWith milk.\nOr without.\n## Water\nFree.\"\"\"",
+     "pack_markdown(doc, 500) == [doc]",
+     "True"
+    ],
+    [
+     "d) exactly max_size",
+     "doc = \"\"\"# Drinks\n## Tea\nGreen or black.\n## Coffee\nWith milk.\nOr without.\n## Water\nFree.\"\"\"",
+     "[len(chunk) for chunk in pack_markdown(doc, 52)]",
+     "[52, 45]"
+    ],
+    [
+     "d) one character less",
+     "doc = \"\"\"# Drinks\n## Tea\nGreen or black.\n## Coffee\nWith milk.\nOr without.\n## Water\nFree.\"\"\"",
+     "pack_markdown(doc, 51)[0]",
+     "'# Drinks\\n## Tea\\nGreen or black.'"
+    ],
+    [
+     "b) back to a higher level",
+     "doc = \"\"\"# A\n## B\n### C\none two three\nfour five six\n## D\nseven eight\"\"\"",
+     "pack_markdown(doc, 27)",
+     "['# A\\n## B\\n### C\\none two three', '# A\\n## B\\n### C\\nfour five six', '# A\\n## D\\nseven eight']"
+    ],
+    [
+     "c) no header at the end",
+     "doc = \"\"\"# A\nshort\nlonger line\n## B\nx\ny\"\"\"",
+     "pack_markdown(doc, 20)",
+     "['# A\\nshort', '# A\\nlonger line', '# A\\n## B\\nx\\ny']"
+    ],
+    [
+     "c) several headers in a row",
+     "doc = \"\"\"# A\ntext one\n## B\n### C\ntext two\"\"\"",
+     "pack_markdown(doc, 24)",
+     "['# A\\ntext one', '# A\\n## B\\n### C\\ntext two']"
+    ],
+    [
+     "e) a line that is too long",
+     "doc = \"\"\"# A\nshort\na very long line that never fits\nend\"\"\"",
+     "pack_markdown(doc, 12)",
+     "['# A\\nshort', '# A\\na very long line that never fits', '# A\\nend']"
+    ],
+    [
+     "f) empty lines",
+     "doc = \"\"\"\n# A\n\none\n\ntwo\n\nthree\n\"\"\"",
+     "pack_markdown(doc, 13)",
+     "['# A\\n\\none\\n\\ntwo', '# A\\nthree']"
+    ],
+    [
+     "text before the first header",
+     "doc = \"\"\"Hello.\nYou there.\n# A\n#tag\"\"\"",
+     "pack_markdown(doc, 10)",
+     "['Hello.', 'You there.', '# A\\n#tag']"
+    ],
+    [
+     "a header without text at the end",
+     "doc = \"\"\"# A\ntext\n## B\"\"\"",
+     "pack_markdown(doc, 50)",
+     "['# A\\ntext\\n## B']"
+    ],
+    [
+     "an empty document",
+     "",
+     "pack_markdown(\"\", 10)",
+     "[]"
+    ],
+    [
+     "a long document",
+     "doc = \"# A\\n\" + \"\\n\".join(\"line \" + str(i) for i in range(20000))",
+     "len(pack_markdown(doc, 100000))",
+     "3"
+    ]
+   ],
+   [
+    [
+     "a) a code block",
+     "F = \"`\" * 3\ndoc = \"# A\\ntext\\n\" + F + \"\\n# install\\npip install x\\n\" + F + \"\\nend\"",
+     "pack_markdown(doc, 38) == [\"# A\\ntext\", \"# A\\n\" + F + \"\\n# install\\npip install x\\n\" + F, \"# A\\nend\"]",
+     "True"
+    ],
+    [
+     "a) no header inside of it",
+     "F = \"`\" * 3\ndoc = \"# A\\n\" + F + \"\\n# x\\n\" + F + \"\\n\" + \"word \" * 3",
+     "pack_markdown(doc, 20)[-1]",
+     "'# A\\nword word word '"
+    ],
+    [
+     "b) a bullet with bullets below",
+     "doc = \"\"\"# A\n- Tea\n  - green\n  - black\n- Coffee\"\"\"",
+     "pack_markdown(doc, 30)",
+     "['# A\\n- Tea\\n  - green\\n  - black', '# A\\n- Coffee']"
+    ],
+    [
+     "b) cut between bullets",
+     "doc = \"\"\"# A\n- one\n- two\n- three\"\"\"",
+     "pack_markdown(doc, 15)",
+     "['# A\\n- one\\n- two', '# A\\n- three']"
+    ],
+    [
+     "b) a numbered list",
+     "doc = \"\"\"# A\ntext\n1. Open it.\n   Wait.\n2. Go.\"\"\"",
+     "pack_markdown(doc, 24)",
+     "['# A\\ntext', '# A\\n1. Open it.\\n   Wait.', '# A\\n2. Go.']"
+    ],
+    [
+     "a header stays with the whole bullet",
+     "doc = \"\"\"# A\ntext\n## B\n- x\n  - y\"\"\"",
+     "pack_markdown(doc, 18)",
+     "['# A\\ntext', '# A\\n## B\\n- x\\n  - y']"
+    ],
+    [
+     "c) a part that is too long",
+     "doc = \"\"\"# A\none\n- Tea\n  - green\n  - black\ntwo\"\"\"",
+     "pack_markdown(doc, 12)",
+     "['# A\\none', '# A\\n- Tea\\n  - green\\n  - black', '# A\\ntwo']"
+    ]
+   ],
+   [
+    [
+     "a) cut between rows",
+     "doc = \"\"\"# Prices\n| Drink  | CHF |\n|--------|-----|\n| Tea    | 3   |\n| Coffee | 4   |\n| Water  | 0   |\nThank you.\"\"\"",
+     "pack_markdown(doc, 76)",
+     "['# Prices\\n| Drink  | CHF |\\n|--------|-----|\\n| Tea    | 3   |\\n| Coffee | 4   |', '# Prices\\n| Drink  | CHF |\\n|--------|-----|\\n| Water  | 0   |\\nThank you.']"
+    ],
+    [
+     "c) one character less",
+     "doc = \"\"\"# Prices\n| Drink  | CHF |\n|--------|-----|\n| Tea    | 3   |\n| Coffee | 4   |\n| Water  | 0   |\nThank you.\"\"\"",
+     "[len(chunk) for chunk in pack_markdown(doc, 75)]",
+     "[59, 59, 70]"
+    ],
+    [
+     "b) the start of a table",
+     "doc = \"\"\"# Prices\nAll in francs.\n| Drink  | CHF |\n|--------|-----|\n| Tea    | 3   |\"\"\"",
+     "pack_markdown(doc, 60)",
+     "['# Prices\\nAll in francs.', '# Prices\\n| Drink  | CHF |\\n|--------|-----|\\n| Tea    | 3   |']"
+    ],
+    [
+     "two tables",
+     "doc = \"\"\"|a|\n|-|\n|1|\n\n|b|\n|-|\n|2|\n|3|\"\"\"",
+     "pack_markdown(doc, 11)",
+     "['|a|\\n|-|\\n|1|', '|b|\\n|-|\\n|2|', '|b|\\n|-|\\n|3|']"
+    ],
+    [
+     "everything fits",
+     "doc = \"\"\"# Prices\n| Drink  | CHF |\n|--------|-----|\n| Tea    | 3   |\n| Coffee | 4   |\n| Water  | 0   |\nThank you.\"\"\"",
+     "pack_markdown(doc, 500) == [doc]",
+     "True"
+    ]
+   ]
+  ],
+  "start": "# ---------- your code ----------\ndef pack_markdown(text, max_size):\n    pass\n",
+  "solution": "import re\n\nHEADER = re.compile(r\"(#{1,6}) +\\S\")\nBULLET = re.compile(r\"([-*]|\\d+\\.) \")\nFENCE = \"`\" * 3\n\n\ndef end_of_part(lines, i):\n    \"\"\"Returns the index after the part that starts at line i.\"\"\"\n    end = i + 1\n    if lines[i].startswith(FENCE):\n        while end < len(lines) and not lines[end].startswith(FENCE):\n            end += 1\n        return min(end + 1, len(lines))\n    if BULLET.match(lines[i]):\n        while end < len(lines) and lines[end].startswith(\" \") and lines[end].strip():\n            end += 1\n    elif lines[i].startswith(\"|\") and not (i and lines[i - 1].startswith(\"|\")):\n        while end < i + 3 and end < len(lines) and lines[end].startswith(\"|\"):\n            end += 1                    # two header lines and the first row\n    return end\n\n\ndef read_parts(text):\n    \"\"\"Yields (lines, what to repeat before them) for all parts of the document.\"\"\"\n    lines, path, waiting, table, i = text.splitlines(), [], [], [], 0\n    above = []\n    while i < len(lines):\n        header = HEADER.match(lines[i])\n        if header:\n            path = [(level, line) for level, line in path if level < len(header[1])]\n            if not waiting:             # the first header of several in a row\n                above = [line for _, line in path]\n            waiting.append(lines[i])\n            path.append((len(header[1]), lines[i]))\n            i += 1\n        elif waiting and not lines[i].strip():\n            waiting.append(lines[i])    # an empty line after a header\n            i += 1\n        else:\n            if not waiting:\n                above = [line for _, line in path]\n            end = end_of_part(lines, i)\n            if end - i > 1 and lines[i].startswith(\"|\"):\n                table = lines[i:i + 2]\n                yield waiting + lines[i:end], above\n            elif lines[i].startswith(\"|\"):\n                yield waiting + lines[i:end], above + table\n            else:\n                yield waiting + lines[i:end], above\n            waiting, i = [], end\n    if waiting:\n        yield waiting, above\n\n\ndef pack_markdown(text, max_size):\n    chunks, current, size = [], [], 0\n\n    def close():\n        chunk = \"\\n\".join(current).strip(\"\\n\")\n        if chunk:\n            chunks.append(chunk)\n\n    for lines, repeat in read_parts(text):\n        length = sum(len(line) + 1 for line in lines)       # + 1 for each new line\n        if not any(line.strip() for line in lines):\n            if current:                 # an empty line never starts a new chunk\n                current += lines\n                size += length\n            continue\n        if not current or size + length - 1 > max_size:\n            close()\n            current = list(repeat)\n            size = sum(len(line) + 1 for line in current)\n        current += lines\n        size += length\n    close()\n    return chunks",
+  "ask": [
+   "May one chunk have several sections, or is each section a chunk?",
+   "Do the repeated headers count for the limit?",
+   "What if one line alone is too long?",
+   "Are there tables, lists or code blocks in the documents?"
+  ],
+  "idea": "Work in two steps. First, read the document into parts that must stay together, and save the open headers for each part. Then fill the chunks with these parts."
+ },
+ "support_agent": {
+  "no": 33,
   "title": "Debug the phone company agent",
   "topic": "LLMs and agents",
   "diff": "Medium",
@@ -3939,7 +4266,7 @@ window.PROBLEMS = {
   "idea": "First repeat each report with a short test, then look for the cause. For c), ask yourself which data lives longer than one chat."
  },
  "ai_gateway": {
-  "no": 33,
+  "no": 34,
   "title": "Gateway for two AI providers",
   "topic": "APIs and async",
   "diff": "Hard",
@@ -4106,7 +4433,7 @@ window.PROBLEMS = {
   "idea": "asyncio.wait_for(call, seconds) stops a call that is too slow. Count each call before you await it: while you wait, other users ask too."
  },
  "guardrails": {
-  "no": 34,
+  "no": 35,
   "title": "Guardrails for an assistant",
   "topic": "LLMs and agents",
   "diff": "Hard",
@@ -4308,7 +4635,7 @@ window.PROBLEMS = {
   "idea": "Level 3: hold back only the end of the text that could still become a placeholder or a secret. Everything before it can go out."
  },
  "rag_from_scratch": {
-  "no": 35,
+  "no": 36,
   "title": "RAG from scratch",
   "topic": "Chunks and search",
   "diff": "Hard",
@@ -4318,9 +4645,13 @@ window.PROBLEMS = {
    "vector-similarity",
    "dependency-injection"
   ],
-  "kind": "list",
-  "source": "Turing",
+  "kind": "real",
+  "source": "Harvey, Oct 2026",
   "asked": [
+   [
+    "Harvey onsite: a small RAG pipeline with sources (Oct 2026)",
+    "https://prachub.com/interview-questions/build-a-small-rag-pipeline-in-a-notebook-with-vectorized-numpy-and-pandas"
+   ],
    [
     "Turing interview guide: a RAG pipeline without ready-made loaders",
     "https://dataford.io/interview-guides/turing/genai-engineer"
@@ -4333,12 +4664,18 @@ window.PROBLEMS = {
   ],
   "trap": "Sending the question to the LLM although nothing was found. Then it invents an answer.",
   "levels": [
-   "Build a small RAG system: split documents, search, and ask the LLM. Start with the\nsplitting: chunk(text, size, overlap) returns pieces of `size` words. Each piece starts\nwith the last `overlap` words of the piece before.\n\n  chunk(\"a b c d e\", size=3, overlap=1)      # [\"a b c\", \"c d e\"]\n\n  a) The last piece can be shorter. But no piece may be completely inside of the piece\n     before it.\n  b) An empty text gives [].\n  c) If overlap is not smaller than size, raise ValueError.",
-   "Now the search. Write RAG(embed, llm, size=8, overlap=2).\n  add(doc_id, text)   splits the text and saves the vector of each piece.\n  retrieve(question, k=2, min_score=0.3)   returns the k best pieces as\n     [(doc_id, piece), ...], the best one first. The cosine similarity must be at least\n     min_score.\n\n  a) With the same similarity, the piece that was added first comes first.\n  b) If a document is added again, the new text replaces the old one.\n  c) remove(doc_id) deletes a document.",
-   "The last step: ask(question, k=2, min_score=0.3). It sends exactly this prompt to\nllm(prompt):\n\n  Answer only with these sources. Name them like [1].\n  [1] The tea price is CHF 5.\n  [2] tea\n  Question: What is the price?\n\nIt returns {\"answer\": ..., \"sources\": [...]}: the ids of the documents whose numbers are\nin the answer. Each id is there once, in the order of the answer.\n  a) If no piece fits, don't call the LLM. The answer is \"I don't know.\" without sources.\n  b) Ignore numbers that don't exist, such as [7]."
+   "Build a small RAG system: split documents, search, and ask the LLM. Start with the splitting.\nchunk(text, size, overlap) returns pieces of `size` words. Each piece starts with the last\n`overlap` words of the piece before.\n\n  chunk(\"a b c d e\", size=3, overlap=1)      # [\"a b c\", \"c d e\"]\n  chunk(\"a b c d e f\", size=3, overlap=1)    # [\"a b c\", \"c d e\", \"e f\"]\n\n  a) Words are separated by spaces or new lines. Join them with one space.\n  b) The last piece can be shorter. But no piece may be completely inside of the piece\n     before it: \"a b c\" with overlap=2 is only one piece.\n  c) A text without words gives [].\n  d) If overlap is not smaller than size, raise ValueError.",
+   "Now the search. Write a class RAG(embed, llm, size=8, overlap=2). embed(text) returns a\nvector, and llm(prompt) returns a text.\n  add(doc_id, text)   splits the text and saves the vector of each piece.\n  retrieve(question, k=2, min_score=0.3)   returns the k most similar pieces, the best one\n     first.\n  remove(doc_id)   deletes a document.\n\n  rag.add(\"shop\", \"The tea price is CHF 5.\")\n  rag.retrieve(\"tea price\", k=1)\n  # [(\"shop\", \"The tea price is CHF 5.\")]\n\n  a) Use the cosine similarity. It must be at least min_score.\n  b) With the same similarity, the piece that was added first comes first.\n  c) If a document is added again, the new text replaces the old one.\n  d) A vector that is all zeros is similar to nothing.\n\n  cosine similarity of a and b = dot(a, b) / (length(a) * length(b))",
+   "The last step: ask(question, k=2, min_score=0.3). It sends exactly this prompt to\nllm(prompt):\n\n~~~text\nAnswer only with these sources. Name them like [1].\n[1] The tea price is CHF 5.\n[2] tea\nQuestion: What is the tea price?\n~~~\n\nIt returns the answer, and the ids of the documents whose numbers are in the answer:\n\n  {\"answer\": \"It costs CHF 5 [1].\", \"sources\": [\"shop\"]}\n\n  a) If no piece fits, don't call the LLM. The answer is \"I don't know.\" without sources.\n  b) Models invent numbers. Ignore the ones that don't exist, such as [7].\n  c) Each id is in \"sources\" once, in the order of the answer."
   ],
   "tests": [
    [
+    [
+     "a) new lines",
+     "",
+     "chunk(\"a b\\nc\\n\\n  d\", size=3)",
+     "['a b c', 'd']"
+    ],
     [
      "the example",
      "",
@@ -4428,6 +4765,12 @@ window.PROBLEMS = {
    ],
    [
     [
+     "the example",
+     "prompts = []\ndef llm(prompt):\n    prompts.append(prompt)\n    return \"It costs CHF 5 [1].\"\nrag = RAG(embed, llm)\nrag.add(\"shop\", \"The tea price is CHF 5.\")\nrag.add(\"b\", \"tea\")",
+     "(rag.ask(\"What is the tea price?\"), prompts)",
+     "({'answer': 'It costs CHF 5 [1].', 'sources': ['shop']}, ['Answer only with these sources. Name them like [1].\\n[1] The tea price is CHF 5.\\n[2] tea\\nQuestion: What is the tea price?'])"
+    ],
+    [
      "the prompt",
      "prompts = []\ndef llm(prompt):\n    prompts.append(prompt)\n    return \"In 14 days [1].\"\nrag = RAG(embed, llm)\nrag.add(\"shop\", \"The tea price is CHF 5.\")\nrag.add(\"faq\", \"A refund takes 14 days. Reset the password online.\")\nrag.add(\"b\", \"tea\")\nrag.ask(\"tea price?\")",
      "prompts",
@@ -4469,7 +4812,7 @@ window.PROBLEMS = {
   "idea": "Three small parts: split, search, ask. Keep the document id next to every piece, from the start to the end."
  },
  "call_cache": {
-  "no": 36,
+  "no": 37,
   "title": "Cache for LLM calls that survives a crash",
   "topic": "APIs and async",
   "diff": "Hard",
@@ -4642,7 +4985,7 @@ window.PROBLEMS = {
   "idea": "The key is one text: json.dumps of all arguments with sort_keys=True. The log has a line for each call, also for hits, because a hit changes the order."
  },
  "agent_turns": {
-  "no": 37,
+  "no": 38,
   "title": "Repair an agent, then use fewer turns",
   "topic": "LLMs and agents",
   "diff": "Medium",
@@ -4783,7 +5126,7 @@ window.PROBLEMS = {
   "idea": "A for loop over the turns: ask, return if it is text, else run the tools and add two messages. For fewer turns, change the prompt, not the loop."
  },
  "fix_the_index": {
-  "no": 38,
+  "no": 39,
   "title": "Debug the search index",
   "topic": "Chunks and search",
   "diff": "Medium",
@@ -4884,7 +5227,7 @@ window.PROBLEMS = {
   "idea": "Ask what each stored thing means. A vector belongs to a text. A chunk in the search belongs to a document. The bugs come from mixing the two."
  },
  "credit-ledger": {
-  "no": 39,
+  "no": 40,
   "title": "GPU credit ledger",
   "topic": "APIs and async",
   "diff": "Hard",
@@ -4915,7 +5258,7 @@ window.PROBLEMS = {
   "n": 3
  },
  "agent_scheduler": {
-  "no": 40,
+  "no": 41,
   "title": "Schedule the tasks of several agents",
   "topic": "LLMs and agents",
   "diff": "Hard",
@@ -5070,7 +5413,7 @@ window.PROBLEMS = {
   "idea": "Level 3: one asyncio task for each task. It first awaits the tasks that it needs, and only then takes a place (Semaphore)."
  },
  "streams_in_order": {
-  "no": 41,
+  "no": 42,
   "title": "Show several LLM streams in order",
   "topic": "APIs and async",
   "diff": "Hard",
@@ -5203,7 +5546,7 @@ window.PROBLEMS = {
   "idea": "One asyncio task for each stream. All of them put their texts into one asyncio.Queue, and show() only reads the queue."
  },
  "nested_json": {
-  "no": 42,
+  "no": 43,
   "title": "Nested JSON",
   "topic": "Extra",
   "diff": "Medium",
@@ -5341,7 +5684,7 @@ window.PROBLEMS = {
   "idea": "A recursive function that receives the value and the path so far. For the way back, build nested dictionaries first and turn them into lists at the end."
  },
  "csv_import": {
-  "no": 43,
+  "no": 44,
   "title": "CSV import",
   "topic": "Extra",
   "diff": "Hard",
@@ -5476,7 +5819,7 @@ window.PROBLEMS = {
   "idea": "Read the text one character at a time and remember one thing: am I inside quotes? Keep reading rows and checking rows in separate functions."
  },
  "merge_customers": {
-  "no": 44,
+  "no": 45,
   "title": "Merge customers",
   "topic": "Extra",
   "diff": "Hard",
@@ -5588,7 +5931,7 @@ window.PROBLEMS = {
   "idea": "First clean the values, then connect records that share a value. Connected groups are a graph problem: union-find, or a search through neighbours."
  },
  "outline_tree": {
-  "no": 45,
+  "no": 46,
   "title": "Outline to tree",
   "topic": "Extra",
   "diff": "Medium",
@@ -5730,7 +6073,7 @@ window.PROBLEMS = {
   "idea": "The same stack as in the Markdown chunker: keep the open items, and close every item that is as deep or deeper than the new one."
  },
  "invoice_reader": {
-  "no": 46,
+  "no": 47,
   "title": "Invoice reader",
   "topic": "Extra",
   "diff": "Medium",
@@ -5862,7 +6205,7 @@ window.PROBLEMS = {
   "idea": "One pattern per value, tied to the start of the line. Turn amounts into numbers in one single function."
  },
  "reconciliation": {
-  "no": 47,
+  "no": 48,
   "title": "Orders and payments",
   "topic": "Extra",
   "diff": "Medium",
@@ -5990,7 +6333,7 @@ window.PROBLEMS = {
   "idea": "First clean and count, then sort into groups. Keep \"no payment\" (None) and \"sum is 0\" apart."
  },
  "own_decorators": {
-  "no": 48,
+  "no": 49,
   "title": "Write your own decorators",
   "topic": "Extra",
   "diff": "Medium",
@@ -6132,7 +6475,7 @@ window.PROBLEMS = {
   "idea": "A decorator is a function that gets a function and returns a new one. A decorator with arguments needs one more level around it: retry(3) returns the real decorator."
  },
  "price_rules": {
-  "no": 49,
+  "no": 50,
   "title": "Price rules",
   "topic": "Extra",
   "diff": "Easy",
@@ -6259,7 +6602,7 @@ window.PROBLEMS = {
   "idea": "A rule is a function that gets the cart and returns a number. percent_off(10) is a function that builds such a function."
  },
  "event_bus": {
-  "no": 50,
+  "no": 51,
   "title": "Event bus",
   "topic": "Extra",
   "diff": "Medium",
@@ -6361,7 +6704,7 @@ window.PROBLEMS = {
   "idea": "Give each subscription a number. Then ending it is easy, also if the same function is there twice. Loop over a copy of the handlers."
  },
  "order_service": {
-  "no": 51,
+  "no": 52,
   "title": "Order service without a database",
   "topic": "Extra",
   "diff": "Medium",
@@ -6471,7 +6814,7 @@ window.PROBLEMS = {
   "idea": "Everything that touches the outside world comes in through __init__. The tests give fakes, the real app gives the real objects."
  },
  "vending_machine": {
-  "no": 52,
+  "no": 53,
   "title": "Vending machine",
   "topic": "Extra",
   "diff": "Medium",
@@ -6643,7 +6986,7 @@ window.PROBLEMS = {
   "idea": "First check everything, then change something. So an error can never leave a half finished sale."
  },
  "parking_lot": {
-  "no": 53,
+  "no": 54,
   "title": "Parking lot",
   "topic": "Extra",
   "diff": "Medium",
@@ -6835,7 +7178,7 @@ window.PROBLEMS = {
   "idea": "Start with the data: who is where, and since when. Then most methods are short. The price is a function that the lot gets from outside."
  },
  "shared_expenses": {
-  "no": 54,
+  "no": 55,
   "title": "Shared expenses",
   "topic": "Extra",
   "diff": "Medium",
@@ -7012,7 +7355,7 @@ window.PROBLEMS = {
   "idea": "Save only one number per person. An equal split is a split by weight where everybody has the weight 1."
  },
  "elevator": {
-  "no": 55,
+  "no": 56,
   "title": "Elevator",
   "topic": "Extra",
   "diff": "Hard",
@@ -7167,7 +7510,7 @@ window.PROBLEMS = {
   "idea": "The state is small: floor, direction and a set of requests. Each step looks at them and does one thing."
  },
  "text_editor": {
-  "no": 56,
+  "no": 57,
   "title": "Text editor with undo",
   "topic": "Extra",
   "diff": "Medium",
@@ -7318,7 +7661,7 @@ window.PROBLEMS = {
   "idea": "Send every change through one method that saves the old state first. Then undo, redo, groups and limits live in one place."
  },
  "in-memory-database": {
-  "no": 57,
+  "no": 58,
   "title": "In-memory database",
   "topic": "Extra",
   "diff": "Medium",
@@ -7345,7 +7688,7 @@ window.PROBLEMS = {
   "n": 4
  },
  "time-based-kv-store": {
-  "no": 58,
+  "no": 59,
   "title": "Time-based key-value store",
   "topic": "Extra",
   "diff": "Medium",
@@ -7372,7 +7715,7 @@ window.PROBLEMS = {
   "n": 4
  },
  "kv_transactions": {
-  "no": 59,
+  "no": 60,
   "title": "Key-value store with transactions",
   "topic": "Extra",
   "diff": "Medium",
@@ -7693,17 +8036,13 @@ window.PLAN = [
  {
   "date": "2027-01-21",
   "items": [
-   "chat_bots"
+   "chat_bots",
+   "markdown_packer"
   ],
   "read": [
    "strategy"
   ],
-  "extra": {
-   "title": "Markdown chunker again",
-   "minutes": 30,
-   "text": "Write it again from memory. Then change it so that the limit counts words, and so that a code block is never cut."
-  },
-  "minutes": 78
+  "minutes": 93
  },
  {
   "date": "2027-01-22",

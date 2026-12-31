@@ -1,6 +1,6 @@
 # Coding Gym
 
-59 practical coding problems in Python for AI engineer interviews, with tests, solutions and 43 short theory lessons: LLMs, agents, chunks, chats and APIs. Each problem says where it comes from: a real interview report, a public list, or practice. Everything runs in the browser. There is nothing to install and no server.
+60 practical coding problems in Python for AI engineer interviews, with tests, solutions and 43 short theory lessons: LLMs, agents, chunks, chats and APIs. Each problem says where it comes from: a real interview report, a public list, or practice. Everything runs in the browser. There is nothing to install and no server.
 
 ## Put it online with GitHub Pages
 

@@ -43,6 +43,11 @@ function spec(text) {
   while (i < lines.length) {
     const l = lines[i];
     if (!l.trim()) { i++; continue }
+    if (/^~~~/.test(l)) {                          // a block that is shown as it is
+      const block = []; i++;
+      while (i < lines.length && lines[i] !== '~~~') block.push(lines[i++]);
+      i++; out.push(`<pre class="wrapped${l === '~~~' ? '' : ' doc'}">${l === '~~~' ? paint(block.join('\n')) : esc(block.join('\n'))}</pre>`); continue;
+    }
     if (item(l) || def(l) || said(l)) {
       const items = [];
       while (i < lines.length && lines[i] && (item(lines[i]) || def(lines[i]) || said(lines[i]))) {
@@ -64,7 +69,7 @@ function spec(text) {
       out.push(`<pre class="wrapped">${paint(block.join('\n'))}</pre>`); continue;
     }
     const p = [];
-    while (i < lines.length && lines[i] && !indent(lines[i]) && !cols(lines[i])) p.push(lines[i++]);
+    while (i < lines.length && lines[i] && !indent(lines[i]) && !cols(lines[i]) && !/^~~~/.test(lines[i])) p.push(lines[i++]);
     out.push(`<p>${rich(p.join(' '))}</p>`);
   }
   return out.join('');
